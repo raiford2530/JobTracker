@@ -1,0 +1,36 @@
+import './Applications.css'
+import ApplicationCard from '../ApplicationCard/ApplicationCard'
+
+export default function Applications() {
+  const applications = [
+    {
+      id: 1,
+      company: "Microsoft",
+      position: "Software Engineer",
+      status: "Applied",
+    },
+    {
+      id: 2,
+      company: "Amazon",
+      position: "Software Engineer II",
+      status: "Applied",
+    },
+    {
+      id: 3,
+      company: "Google",
+      position: "Software Engineer III",
+      status: "Applied",
+    },
+  ];
+
+  return(
+    <div className="applications">
+      <h1>Applications</h1>
+      {
+        applications.map((application) => (
+          <ApplicationCard key={application.id} application={application} />
+        ))
+      }
+    </div>
+  )
+}
