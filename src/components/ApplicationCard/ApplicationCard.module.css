@@ -10,5 +10,5 @@
 
 .applicationCard:hover {
   box-shadow: 0 4px 8px rgba(59, 68, 192, 0.671);
-  transform: scale(1.1);
+  transform: scale(1.01);
 }
