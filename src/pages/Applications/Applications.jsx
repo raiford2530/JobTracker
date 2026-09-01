@@ -1,5 +1,5 @@
-import './Applications.css'
-import ApplicationCard from '../ApplicationCard/ApplicationCard'
+import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
+import styles from './Applications.module.css'
 
 export default function Applications() {
   const applications = [
@@ -31,6 +31,9 @@ export default function Applications() {
           <ApplicationCard key={application.id} application={application} />
         ))
       }
+      <div>
+        <button className={styles.addApplicationButton}>Add Application</button>
+      </div>
     </div>
   )
 }

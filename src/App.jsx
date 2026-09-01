@@ -1,5 +1,5 @@
 import Header from './components/Header/Header'
-import Applications from './components/Applications/Applications'
+import Applications from './pages/Applications/Applications'
 
 function App() {
   return (
