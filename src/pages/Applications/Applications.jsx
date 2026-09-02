@@ -1,8 +1,10 @@
+import {useState} from 'react'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 
 export default function Applications() {
-  const applications = [
+  const [applications, setApplications] = useState([
+  
     {
       id: 1,
       company: "Microsoft",
@@ -21,7 +23,7 @@ export default function Applications() {
       position: "Software Engineer III",
       status: "Applied",
     },
-  ];
+  ]);
 
   return(
     <div className="applications">
