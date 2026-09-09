@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
+import {Link} from 'react-router'
 
 export default function Applications() {
   const [applications, setApplications] = useState([
@@ -34,7 +35,9 @@ export default function Applications() {
         ))
       }
       <div>
-        <button className={styles.addApplicationButton}>Add Application</button>
+        <Link to="/applications/new">
+            <button className={styles.addApplicationButton}>Add Application</button>
+        </Link>
       </div>
     </div>
   )
