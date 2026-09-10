@@ -4,11 +4,12 @@ import Home from './pages/Home/Home'
 import Applications from './pages/Applications/Applications'
 import NewApplication from './pages/NewApplication/NewApplication'
 import NotFound from './pages/Errors/NotFound'
+import ApplicationDetails from './pages/ApplicationDetails/ApplicationDetails'
 
 export const router = createBrowserRouter([
     {
         Component: AppLayout,
-        
+
         children: [
             {
                 path: "/",
@@ -24,6 +25,10 @@ export const router = createBrowserRouter([
                     {
                         path: "new",
                         Component: NewApplication
+                    },
+                    {
+                        path: ":applicationId",
+                        Component: ApplicationDetails
                     }
                 ]
             },
