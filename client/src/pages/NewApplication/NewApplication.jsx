@@ -1,8 +1,52 @@
-export default function NewApplication(){
+export default function NewApplication() {
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const application = Object.fromEntries(formData.entries());
+        console.log(application);
+    }
+
     return (
-        <form>
-            <label>Hello</label>
-            <input type="text"/>
+        <form onSubmit={handleSubmit}>
+            <h2>New Application</h2>
+            <div>
+                <label htmlFor="company">Company</label>
+                <input type="text" name="company" id="company" required />
+            </div>
+            <div>
+                <label htmlFor="position">Position</label>
+                <input type="text" name="position" id="position" required />
+            </div>
+            <div>
+                <label htmlFor="salary">Salary</label>
+                <input type="number" name="salary" id="salary" />
+            </div>
+            <div>
+                <label htmlFor="dateApplied">Date Applied</label>
+                <input type="date" name="dateApplied" id="dateApplied" />
+            </div>
+            <div>
+                <label htmlFor="status">Status</label>
+                <select name="status" id="status" required defaultValue="">
+                    <option value="" disabled>Select Status</option>
+                    <option value="applied">Applied</option>
+                    <option value="saved">Saved</option>
+                    <option value="interview">Interview</option>
+                    <option value="offer">Offer</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label htmlFor="jobUrl">Job URL</label>
+                <input type="url" name="jobUrl" id="jobUrl" />
+            </div>
+            <div>
+                <label htmlFor="notes">Notes</label>
+                <textarea name="notes" id="notes" placeholder="Notes"></textarea>
+            </div>
+            <button type="submit">Add Application</button>
+
         </form>
     )
 }
