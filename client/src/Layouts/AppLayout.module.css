@@ -1,0 +1,16 @@
+
+
+body {
+    margin: 0;
+    background-color: #f6f8fb;
+    color: #111827;
+}
+
+.appLayout {
+    min-height: 100vh;
+}
+
+main{
+    margin-left: 250px;
+    padding: 50px;
+}
