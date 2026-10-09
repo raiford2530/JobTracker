@@ -1,10 +1,22 @@
+import {useNavigate, useOutletContext} from 'react-router'
+import utils from '../../utils'
+
 export default function NewApplication() {
+    const {setApplications} = useOutletContext();
+    const navigate = useNavigate();
 
     function handleSubmit(event) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        const application = Object.fromEntries(formData.entries());
-        console.log(application);
+        const newApplication = {
+            id: crypto.randomUUID(),
+            ...Object.fromEntries(formData.entries()),
+        }
+        newApplication.salary = utils.convertToNumber(newApplication.salary);
+        newApplication.dateApplied = utils.convertToDate(newApplication.dateApplied);
+        
+        setApplications(prevApplications => [...prevApplications, newApplication]);
+        navigate('/applications');
     }
 
     return (
