@@ -4,7 +4,7 @@ import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 
 export default function Applications() {
-  const { applications } = useOutletContext();
+  const { applications, handleDeleteApplication } = useOutletContext();
 
   useEffect(() => {
     localStorage.setItem('applications', JSON.stringify(applications));
@@ -20,7 +20,10 @@ export default function Applications() {
       <div className={styles.applicationCardsContainer}>
         {
           applications.map((application) => (
-            <ApplicationCard key={application.id} application={application} />
+            <ApplicationCard 
+              key={application.id} 
+              application={application}
+              onDelete={handleDeleteApplication} />
           ))
         }
         <div>

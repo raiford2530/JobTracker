@@ -16,11 +16,24 @@ export default function AppLayout() {
     return APPLICATIONS;
   });
 
+  function handleDeleteApplication(id){
+    setApplications(prevApplications => { 
+      return prevApplications.filter(application => application.id !== id);
+   
+    })
+  }
+
+  const appContext = {
+    applications,
+    setApplications,
+    handleDeleteApplication
+  }
+
   return (
     <div className={styles.appLayout}>
       <Sidebar />
       <main>
-        <Outlet context={{ applications, setApplications }} />
+        <Outlet context={appContext} />
       </main>
     </div>
   );

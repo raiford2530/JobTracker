@@ -1,7 +1,7 @@
 import styles from './ApplicationCard.module.css';
 import {Link} from 'react-router'
 
-export default function ApplicationCard({ application }) {
+export default function ApplicationCard({ application, onDelete }) {
         return (
         <div className={styles.applicationCard}>
             <div>
@@ -12,6 +12,9 @@ export default function ApplicationCard({ application }) {
             <Link to={`${application.id}`}>
                 Details
             </Link>
+            <button onClick={() => onDelete(application.id)}>
+                Delete
+            </button>
         </div>
         )
     }
