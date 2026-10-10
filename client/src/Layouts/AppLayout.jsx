@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import APPLICATIONS from '../sampledata/data'
 import Sidebar from '../components/Sidebar/Sidebar'
 import styles from './AppLayout.module.css'
@@ -16,7 +16,15 @@ export default function AppLayout() {
     return APPLICATIONS;
   });
 
-  function handleDeleteApplication(id){
+  useEffect(() => {
+    localStorage.setItem('applications', JSON.stringify(applications));
+  }, [applications]);
+
+  function addApplication(application){
+    setApplications(prevApplications => [...prevApplications, application]);
+  }
+
+  function deleteApplication(id){
     setApplications(prevApplications => { 
       return prevApplications.filter(application => application.id !== id);
    
@@ -25,8 +33,8 @@ export default function AppLayout() {
 
   const appContext = {
     applications,
-    setApplications,
-    handleDeleteApplication
+    addApplication,
+    deleteApplication
   }
 
   return (

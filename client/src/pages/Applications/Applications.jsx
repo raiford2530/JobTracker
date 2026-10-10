@@ -1,14 +1,9 @@
 import { Link, useOutletContext } from 'react-router'
-import { useEffect } from 'react'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 
 export default function Applications() {
-  const { applications, handleDeleteApplication } = useOutletContext();
-
-  useEffect(() => {
-    localStorage.setItem('applications', JSON.stringify(applications));
-  }, [applications]);
+  const { applications, deleteApplication } = useOutletContext();
 
 
   return (
@@ -23,7 +18,7 @@ export default function Applications() {
             <ApplicationCard 
               key={application.id} 
               application={application}
-              onDelete={handleDeleteApplication} />
+              onDelete={deleteApplication} />
           ))
         }
         <div>

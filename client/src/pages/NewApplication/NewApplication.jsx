@@ -2,7 +2,7 @@ import {useNavigate, useOutletContext} from 'react-router'
 import utils from '../../utils'
 
 export default function NewApplication() {
-    const {setApplications} = useOutletContext();
+    const { addApplication } = useOutletContext();
     const navigate = useNavigate();
 
     function handleSubmit(event) {
@@ -15,7 +15,8 @@ export default function NewApplication() {
         newApplication.salary = utils.convertToNumber(newApplication.salary);
         newApplication.dateApplied = utils.convertToDate(newApplication.dateApplied);
         
-        setApplications(prevApplications => [...prevApplications, newApplication]);
+        addApplication(newApplication);
+
         navigate('/applications');
     }
 
