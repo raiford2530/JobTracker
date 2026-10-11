@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import APPLICATIONS from '../sampledata/data'
 import Sidebar from '../components/Sidebar/Sidebar'
 import styles from './AppLayout.module.css'
+import utils from '../utils.js'
 
 export default function AppLayout() {
 
@@ -10,7 +11,14 @@ export default function AppLayout() {
     const savedApplications = localStorage.getItem('applications');
 
     if (savedApplications) {
-      return JSON.parse(savedApplications);
+      let parsedApplications = JSON.parse(savedApplications);
+      parsedApplications = parsedApplications.map(app => 
+        {
+          app.appliedDate = utils.convertToDate(app.appliedDate);
+          app.salary = utils.convertToNumber(app.salary);
+          return app;
+        });
+      return parsedApplications;
     }
 
     return APPLICATIONS;
@@ -24,6 +32,16 @@ export default function AppLayout() {
     setApplications(prevApplications => [...prevApplications, application]);
   }
 
+  function updateApplication(updatedApplication){
+    setApplications(prevApplications => {
+      return prevApplications.map(application => 
+        application.id === updatedApplication.id ?
+        updatedApplication :
+        application
+      )
+    })
+  }
+
   function deleteApplication(id){
     setApplications(prevApplications => { 
       return prevApplications.filter(application => application.id !== id);
@@ -34,6 +52,7 @@ export default function AppLayout() {
   const appContext = {
     applications,
     addApplication,
+    updateApplication,
     deleteApplication
   }
 

@@ -6,5 +6,9 @@ export default {
     convertToDate: function(value) {
         const dateValue = new Date(value);
         return isNaN(dateValue.getTime()) ? null : dateValue;
+    },
+    convertDateToString: function(date){
+        const newDate = new Date(date);
+        return newDate.toISOString().split('T')[0];
     }
 }

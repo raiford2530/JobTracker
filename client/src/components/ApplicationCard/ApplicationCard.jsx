@@ -15,6 +15,9 @@ export default function ApplicationCard({ application, onDelete }) {
             <button onClick={() => onDelete(application.id)}>
                 Delete
             </button>
+            <Link to={`${application.id}/edit`}>
+                Edit
+            </Link>
         </div>
         )
     }
