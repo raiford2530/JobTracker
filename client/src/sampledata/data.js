@@ -6,7 +6,7 @@ const APPLICATIONS = [
         position: "Software Engineer",
         salary: 120000,
         status: "applied",
-        dateApplied: new Date(2026, 10, 9),
+        dateApplied: new Date('2026-10-09T00:00:00.000Z'),
         notes: ""
       },
       {
@@ -14,8 +14,8 @@ const APPLICATIONS = [
         company: "Amazon",
         position: "Software Engineer II",
         salary: 160000,
-        status: "applied",
-        dateApplied: new Date(2026, 5, 13),
+        status: "interviewed",
+        dateApplied: new Date('2026-05-13T00:00:00.000Z'),
         notes: ""
       },
       {
@@ -23,8 +23,8 @@ const APPLICATIONS = [
         company: "Google",
         position: "Software Engineer III",
         salary: 200000,
-        status: "applied",
-        dateApplied: new Date(2026, 3, 5),
+        status: "rejected",
+        dateApplied: new Date('2026-03-05T00:00:00.000Z'),
         notes: ""
       },
     ];

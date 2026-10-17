@@ -1,0 +1,66 @@
+.detailsContainer{
+    border: 2px solid #1a243b93;
+    border-radius: 10px;
+    padding: 2rem;
+    max-width:60%;
+}
+
+.badge{
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-weight: 400;
+    padding: 5px 10px;
+    color: white;
+}
+
+.badge.saved{
+    background-color: #696e79e4;
+}
+.badge.applied{
+    background-color: #4160a2b8;
+}
+.badge.interviewed{
+    background-color: #1c25d9b8;
+}
+.badge.rejected{
+    background: #ca000088;
+}
+.badge.offered{
+    background: #07ca0074;
+}
+
+.company{
+    font-style: bold;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.actions{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.detailsSection, .notesSection{
+    padding: 2rem 0rem;
+    max-width: 80%;
+}
+
+.detailsSection .detailGroup{
+    margin-top: 2rem;
+}
+
+.detailGroup .labelGroup{
+    flex: 1;
+}
+
+.detailLabel{
+    font-weight: 500;
+}
+
+.notesSection p{
+    padding: 1rem 0; 
+}
+

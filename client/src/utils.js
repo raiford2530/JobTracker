@@ -10,5 +10,8 @@ export default {
     convertDateToString: function(date){
         const newDate = new Date(date);
         return newDate.toISOString().split('T')[0];
+    },
+    formatAsCurrency: function(value){
+        return Intl.NumberFormat('en-US', {style: "currency", currency: "USD"}).format(value);
     }
 }

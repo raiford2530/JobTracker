@@ -19,8 +19,8 @@ export default function EditApplication() {
         const updatedApplication = {
             ...application,
             ...formValues,
-            salary: utils.convertToNumber(updatedApplication.salary),
-            dateApplied: utils.convertToDate(updatedApplication.dateApplied)
+            salary: utils.convertToNumber(formValues.salary),
+            dateApplied: utils.convertToDate(formValues.dateApplied)
         }
         
         updateApplication(updatedApplication);
@@ -53,8 +53,8 @@ export default function EditApplication() {
                     <option value="" disabled>Select Status</option>
                     <option value="applied">Applied</option>
                     <option value="saved">Saved</option>
-                    <option value="interview">Interview</option>
-                    <option value="offer">Offer</option>
+                    <option value="interview">Interviewed</option>
+                    <option value="offer">Offered</option>
                     <option value="rejected">Rejected</option>
                 </select>
             </div>

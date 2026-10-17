@@ -21,6 +21,18 @@
     padding: 0;
 }
 
+.flex{
+  display: flex;
+}
+
+.flex.column{
+  flex-direction: column;
+}
+
+.flex.between{
+   justify-content: space-between;
+}
+
 
 
 

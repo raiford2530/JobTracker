@@ -14,10 +14,13 @@ export default function AppLayout() {
       let parsedApplications = JSON.parse(savedApplications);
       parsedApplications = parsedApplications.map(app => 
         {
-          app.appliedDate = utils.convertToDate(app.appliedDate);
+          app.dateApplied = utils.convertToDate(app.dateApplied);
           app.salary = utils.convertToNumber(app.salary);
           return app;
         });
+
+      let newApplications = parsedApplications;
+
       return parsedApplications;
     }
 
