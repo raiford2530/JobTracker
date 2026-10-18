@@ -53,8 +53,8 @@ export default function EditApplication() {
                     <option value="" disabled>Select Status</option>
                     <option value="applied">Applied</option>
                     <option value="saved">Saved</option>
-                    <option value="interview">Interviewed</option>
-                    <option value="offer">Offered</option>
+                    <option value="interview">Interview</option>
+                    <option value="offer">Offer</option>
                     <option value="rejected">Rejected</option>
                 </select>
             </div>

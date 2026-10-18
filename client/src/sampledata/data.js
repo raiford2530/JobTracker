@@ -14,7 +14,7 @@ const APPLICATIONS = [
         company: "Amazon",
         position: "Software Engineer II",
         salary: 160000,
-        status: "interviewed",
+        status: "interview",
         dateApplied: new Date('2026-05-13T00:00:00.000Z'),
         notes: ""
       },

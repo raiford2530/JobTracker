@@ -19,13 +19,13 @@
 .badge.applied{
     background-color: #4160a2b8;
 }
-.badge.interviewed{
+.badge.interview{
     background-color: #1c25d9b8;
 }
 .badge.rejected{
     background: #ca000088;
 }
-.badge.offered{
+.badge.offer{
     background: #07ca0074;
 }
 
