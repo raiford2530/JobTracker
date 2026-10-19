@@ -1,0 +1,36 @@
+.badge{
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    font-weight: 500;
+    padding: 5px 10px;
+    color: white;
+    min-width: 100px;
+    text-align: center;;
+}
+
+.badge.saved{
+    background-color: #696e7936;
+    border-color: #696e79;
+    color: #696e79e4;
+}
+.badge.applied{
+    background-color: #4160a246;
+    border-color: #4160a2;
+    color: #4160a2
+}
+.badge.interview{
+    background-color: #1c25d92e;
+    border-color: #1c25d9;
+    color: #1c25d9;
+}
+.badge.rejected{
+    background: #ca000038;
+    border-color: #ca0000;
+    color: #ca0000;
+}
+.badge.offer{
+    background: #0c8d0033;
+    border-color: #0c8d00;
+    color: #0c8d00;
+}

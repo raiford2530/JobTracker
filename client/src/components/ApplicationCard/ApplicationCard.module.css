@@ -5,9 +5,31 @@
   background-color: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   width: 75%;
+  align-items: center;
 }
 
-.applicationCard:hover {
-  box-shadow: 0 4px 8px rgba(59, 68, 192, 0.671);
-  transform: scale(1.01);
+.applicationCard div{
+  flex: 1;
+}
+
+.company{
+  gap: 3px;
+}
+
+.companyHeader{
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.subText{
+  color: #727272
+}
+
+.badge{
+  text-align: center;
+}
+
+.actionButtons{
+  justify-content: center;
+  gap: 10px;
 }

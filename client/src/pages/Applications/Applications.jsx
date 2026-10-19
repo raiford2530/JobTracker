@@ -3,10 +3,42 @@ import { Link, useOutletContext } from 'react-router'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 
+function sortApplications(applications, sortBy){
+  const sortedApplications = [...applications];
+
+  switch(sortBy){
+    case 'newest': 
+      return sortedApplications.sort((a,b) => b.dateApplied - a.dateApplied);
+    case 'oldest': 
+      return sortedApplications.sort((a,b) => a.dateApplied - b.dateApplied);
+    case 'companyAsc': 
+      return sortedApplications.sort((a,b) => a.company.localeCompare(b.company));
+    case 'companyDesc': 
+      return sortedApplications.sort((a,b) => b.company.localeCompare(a.company));
+    case 'salaryAsc': 
+      return sortedApplications.sort((a,b) => {
+        if(a.salary == null) return 1;
+        if(b.salary == null) return -1;
+
+        return a.salary - b.salary;
+      });
+    case 'salaryDesc': 
+      return sortedApplications.sort((a,b) => {
+        if(a.salary == null) return 1;
+        if(b.salary == null) return -1;
+
+        return b.salary - a.salary;
+    });
+    default:
+      return sortedApplications;
+  }
+}
+
 export default function Applications() {
   const { applications, deleteApplication } = useOutletContext();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
 
   function handleSearchChange(event){
     const value = event.target.value;
@@ -16,6 +48,11 @@ export default function Applications() {
   function handleStatusFilterChange(event){
     const value = event.target.value;
     setStatusFilter(value);
+  }
+
+  function handleSortChange(event){
+    const value = event.target.value;
+    setSortBy(value);
   }
 
   const search = searchTerm.trim().toLowerCase();
@@ -29,6 +66,7 @@ export default function Applications() {
     return matchesSearch && matchesFilter;
   });
 
+  const sortedApplications = sortApplications(filteredApplications, sortBy);
 
   return (
     <div className="applications">
@@ -43,6 +81,14 @@ export default function Applications() {
           <option value="offer">Offer</option>
           <option value="rejected">Rejected</option>
         </select>
+        <select className={styles.filter} onChange={handleSortChange} value={sortBy}>
+          <option value="newest">Newest Applied</option>
+          <option value="oldest">Oldest Applied</option>
+          <option value="companyAsc">Company A-Z</option>
+          <option value="companyDesc">Company Z-A</option>
+          <option value="salaryDesc">Salary High-Low</option>
+          <option value="salaryAsc">Salary Low-High</option>
+        </select>
       </div>
 
       <div className={styles.applicationsHeader}>
@@ -50,9 +96,9 @@ export default function Applications() {
       </div>
 
       <div className={styles.applicationCardsContainer}>
-        { filteredApplications.length > 0 ?
+        { sortedApplications.length > 0 ?
 
-          filteredApplications.map((application) => (
+          sortedApplications.map((application) => (
             <ApplicationCard 
               key={application.id} 
               application={application}

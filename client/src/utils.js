@@ -11,6 +11,14 @@ export default {
         const newDate = new Date(date);
         return newDate.toISOString().split('T')[0];
     },
+    convertDateToAbbreviatedString: function(date){
+        const dateFormatter = new Intl.DateTimeFormat('en-us', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+        })
+        return dateFormatter.format(date);
+    },
     formatAsCurrency: function(value){
         return Intl.NumberFormat('en-US', {style: "currency", currency: "USD"}).format(value);
     }

@@ -1,6 +1,7 @@
 import { Link, useParams, useOutletContext } from "react-router"
 import styles from './ApplicationDetails.module.css'
 import utils from '../../utils'
+import Badge from '../../components/Badge/Badge'
 
 export default function ApplicationDetails() {
 
@@ -24,7 +25,7 @@ export default function ApplicationDetails() {
             <section className={`${styles.headerSection} flex column`}>
                 <div className="flex between">
                     <span className={styles.company}>{application.company}</span>
-                    <span className={`${styles.badge} ${styles[application.status]}`}>{application.status}</span>
+                    <Badge status={application.status} />
                 </div>
                 <p>{application.position}</p>
                 <div className={styles.actions}>

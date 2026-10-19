@@ -24,7 +24,7 @@
 .filterSearch{
   padding: 10px 0;
   margin-bottom: 20px;
-  gap: 5px;
+  gap: 20px;
 
 }
 .searchBar{
@@ -32,7 +32,7 @@
   border-radius: 5px;
   border-color: transparent;
   max-width: 250px;
-  flex: 1
+  flex: 1;
 }
 
 .filter{

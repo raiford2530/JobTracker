@@ -1,23 +1,39 @@
 import styles from './ApplicationCard.module.css';
+import Badge from '../Badge/Badge'
+import utils from '../../utils'
 import {Link} from 'react-router'
 
 export default function ApplicationCard({ application, onDelete }) {
+
+        const appliedStatus = application.status === 'applied' ||
+            application.status === 'interview' ||
+            application.status === 'offer' ||
+            application.status === 'rejected' && 
+            application.dateApplied ?
+            <p className={styles.subText}>Applied: {utils.convertDateToAbbreviatedString(application.dateApplied)}</p> :
+            <p className={styles.subText}>Not Yet Applied</p>;
+        
         return (
-        <div className={styles.applicationCard}>
-            <div>
-                <h2>{application.company}</h2>
-                <p>{application.position}</p>
-                <p>Status: {application.status}</p>
+        <div className={`flex ${styles.applicationCard}`}>
+            <div className={`flex column ${styles.company}`}>
+                <p className={styles.companyHeader}>{application.company}</p>
+                <p className={styles.subText}>{application.position}</p>
+                {appliedStatus}
             </div>
-            <Link to={`${application.id}`}>
-                Details
-            </Link>
-            <button onClick={() => onDelete(application.id)}>
-                Delete
-            </button>
-            <Link to={`${application.id}/edit`}>
-                Edit
-            </Link>
+            <div className={styles.badge}>
+                <Badge status={application.status} className={styles.center}/>
+            </div>
+            <div className={`flex ${styles.actionButtons}`}>
+                <Link to={`${application.id}`}>
+                    Details
+                </Link>
+                <button onClick={() => onDelete(application.id)}>
+                    Delete
+                </button>
+                <Link to={`${application.id}/edit`}>
+                    Edit
+                </Link>
+            </div>
         </div>
         )
     }
