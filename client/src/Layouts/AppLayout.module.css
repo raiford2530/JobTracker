@@ -12,5 +12,10 @@ body {
 
 main{
     margin-left: 250px;
-    padding: 50px;
+    display: flex;
+    justify-content: center;
+}
+
+main > *{
+    width: 65%;
 }

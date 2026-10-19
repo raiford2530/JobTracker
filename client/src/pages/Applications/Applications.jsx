@@ -69,7 +69,7 @@ export default function Applications() {
   const sortedApplications = sortApplications(filteredApplications, sortBy);
 
   return (
-    <div className="applications">
+    <div>
       <div className={`flex ${styles.filterSearch}`}>
         <input type="search" onChange={handleSearchChange} className={styles.searchBar}
         placeholder='Search company or position' value={searchTerm}/> 
