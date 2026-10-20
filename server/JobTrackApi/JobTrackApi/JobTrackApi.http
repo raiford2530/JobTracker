@@ -1,6 +1,0 @@
-@JobTrackApi_HostAddress = http://localhost:5161
-
-GET {{JobTrackApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
