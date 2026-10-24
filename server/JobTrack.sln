@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37806.7 d17.14
+VisualStudioVersion = 17.14.37806.7
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Api", "JobTrack.Api\JobTrack.Api.csproj", "{3553DE1F-C144-4835-BCE0-EAE62DC7D2CF}"
 EndProject
@@ -15,6 +15,14 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Application", "JobTrack.Application\JobTrack.Application.csproj", "{4769193F-518B-458F-AB9C-DB3098780324}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Infrastructure", "JobTrack.Infrastructure\JobTrack.Infrastructure.csproj", "{339F915B-9362-4C0C-AE25-98B134C13960}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Application.Tests", "JobTrack.Application.Tests\JobTrack.Application.Tests.csproj", "{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Api.Tests", "JobTrack.Api.Tests\JobTrack.Api.Tests.csproj", "{380C7355-7B15-4406-9B44-A044484F2B7E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.TestUtilities", "JobTrack.TestUtilities\JobTrack.TestUtilities.csproj", "{B55AE905-12C7-4A10-A75D-5678F6E578CC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -38,9 +46,26 @@ Global
 		{339F915B-9362-4C0C-AE25-98B134C13960}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{339F915B-9362-4C0C-AE25-98B134C13960}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{339F915B-9362-4C0C-AE25-98B134C13960}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348}.Release|Any CPU.Build.0 = Release|Any CPU
+		{380C7355-7B15-4406-9B44-A044484F2B7E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{380C7355-7B15-4406-9B44-A044484F2B7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{380C7355-7B15-4406-9B44-A044484F2B7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{380C7355-7B15-4406-9B44-A044484F2B7E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{380C7355-7B15-4406-9B44-A044484F2B7E} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B55AE905-12C7-4A10-A75D-5678F6E578CC} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0089222E-BE37-479C-9DC4-D8EFC03E0917}
