@@ -1,0 +1,10 @@
+﻿using JobTrack.Application.Models;
+
+namespace JobTrack.Application.Services
+{
+    public interface IJobApplicationService
+    {
+        Task<JobApplicationDto> CreateAsync(CreateJobApplicationRequest request, CancellationToken cancellationToken = default);
+        Task<JobApplicationDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    }
+}
