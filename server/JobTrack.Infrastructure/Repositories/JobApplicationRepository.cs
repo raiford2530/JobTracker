@@ -1,0 +1,32 @@
+﻿using JobTrack.Application.Interfaces;
+using JobTrack.Domain.Entities;
+using JobTrack.Infrastructure.Persistence;
+
+namespace JobTrack.Infrastructure.Repositories
+{
+    public class JobApplicationRepository : IJobApplicationRepository
+    {
+        private readonly JobTrackDbContext _context;
+
+        public JobApplicationRepository(JobTrackDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<JobApplication> AddAsync(JobApplication application, CancellationToken cancellationToken = default)
+        {
+            var entityEntry = await _context.JobApplications.AddAsync(application, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return entityEntry.Entity;
+        }
+
+
+        public async Task<JobApplication?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var entity = await _context.JobApplications.FindAsync(new object[] {id}, cancellationToken);
+
+            return entity;
+        }
+    }
+}
