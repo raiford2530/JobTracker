@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Api.Tests", "JobTr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.TestUtilities", "JobTrack.TestUtilities\JobTrack.TestUtilities.csproj", "{B55AE905-12C7-4A10-A75D-5678F6E578CC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobTrack.Api.IntegrationTests", "JobTrack.Api.IntegrationTests\JobTrack.Api.IntegrationTests.csproj", "{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -58,6 +60,10 @@ Global
 		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B55AE905-12C7-4A10-A75D-5678F6E578CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -66,6 +72,7 @@ Global
 		{E64A2AE1-8B83-4B02-94CB-4B5BB8D62348} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{380C7355-7B15-4406-9B44-A044484F2B7E} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{B55AE905-12C7-4A10-A75D-5678F6E578CC} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{9D66FBDD-45CF-4E44-84C8-A1BA6FB249EA} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0089222E-BE37-479C-9DC4-D8EFC03E0917}
