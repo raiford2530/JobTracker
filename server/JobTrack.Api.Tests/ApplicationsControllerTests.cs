@@ -148,5 +148,68 @@ namespace JobTrack.Api.Tests
 
             _mockService.Verify(x => x.CreateAsync(createApplicationRequest, It.IsAny<CancellationToken>()), Times.Once);
         }
+
+        [Fact]
+        public async Task GetAll_ShouldReturnOkWithApplications()
+        {
+            var applications = new List<JobApplicationDto>
+            {
+                new JobApplicationDto
+                {
+                    Id = 1,
+                    Company = "Lazy Boy",
+                    Position = "Sales Rep",
+                    Salary = 25000,
+                    DateApplied = new DateOnly(2026, 10, 01),
+                    Status = ApplicationStatus.Applied
+                },
+                new JobApplicationDto
+                {
+                    Id = 2,
+                    Company = "McDonalds",
+                    Position = "Cashier",
+                    Salary = 15000,
+                    DateApplied = new DateOnly(2026, 09, 20),
+                    Status = ApplicationStatus.Applied
+                }
+            };
+
+            _mockService.Setup(
+                service => service.GetAllAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(applications);
+
+            var controller = new ApplicationsController(_mockService.Object);
+            var response = await controller.GetAll(CancellationToken.None);
+
+            var okObjectResult = Assert.IsType<OkObjectResult>(response.Result);
+            Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
+
+            var actualApplications = Assert.IsAssignableFrom<IReadOnlyList<JobApplicationDto>>(okObjectResult.Value);
+
+            JobApplicationAssertions.AssertEqual(applications[0], actualApplications[0]);
+            JobApplicationAssertions.AssertEqual(applications[1], actualApplications[1]);
+            
+        }
+
+        [Fact]
+        public async Task GetAll_ShouldReturnOkWithEmptyList()
+        {
+            var applications = new List<JobApplicationDto>();
+
+            _mockService.Setup(
+                service => service.GetAllAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(applications);
+
+            var controller = new ApplicationsController(_mockService.Object);
+            var response = await controller.GetAll(CancellationToken.None);
+
+            var okObjectResult = Assert.IsType<OkObjectResult>(response.Result);
+            Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
+
+            var actualApplications = Assert.IsType<List<JobApplicationDto>>(okObjectResult.Value);
+
+            Assert.Empty(actualApplications);
+
+        }
     }
 }

@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JobTrack.Application\JobTrack.Application.csproj" />
+    <ProjectReference Include="..\JobTrack.TestUtilities\JobTrack.TestUtilities.csproj" />
   </ItemGroup>
 
   <ItemGroup>

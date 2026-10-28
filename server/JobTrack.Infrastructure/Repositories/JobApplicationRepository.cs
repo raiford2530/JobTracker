@@ -1,6 +1,8 @@
 ﻿using JobTrack.Application.Interfaces;
+using JobTrack.Application.Models;
 using JobTrack.Domain.Entities;
 using JobTrack.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace JobTrack.Infrastructure.Repositories
 {
@@ -21,6 +23,10 @@ namespace JobTrack.Infrastructure.Repositories
             return entityEntry.Entity;
         }
 
+        public async Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            return await _context.JobApplications.ToListAsync(cancellationToken);
+        }
 
         public async Task<JobApplication?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {

@@ -34,6 +34,20 @@ namespace JobTrack.TestUtilities
             Assert.Equal(expectedDto.UpdatedAt, actualDto.UpdatedAt);
         }
 
+        public static void AssertEqual(JobApplication application, JobApplicationDto actualDto)
+        {
+            Assert.Equal(application.Id, actualDto.Id);
+            Assert.Equal(application.Company, actualDto.Company);
+            Assert.Equal(application.Position, actualDto.Position);
+            Assert.Equal(application.Salary, actualDto.Salary);
+            Assert.Equal(application.Status, actualDto.Status);
+            Assert.Equal(application.DateApplied, actualDto.DateApplied);
+            Assert.Equal(application.JobUrl, actualDto.JobUrl);
+            Assert.Equal(application.Notes, actualDto.Notes);
+            Assert.Equal(application.CreatedAt, actualDto.CreatedAt);
+            Assert.Equal(application.UpdatedAt, actualDto.UpdatedAt);
+        }
+
         public static void AssertEqual(CreateJobApplicationRequest jobApplicationRequest, JobApplicationDto actualDto)
         {
             Assert.Equal(jobApplicationRequest.Company, actualDto.Company);

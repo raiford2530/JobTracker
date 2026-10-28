@@ -15,6 +15,14 @@ namespace JobTrack.Api.Controllers
             _applicationService = applicationService;
         }
 
+        [HttpGet]
+        public async Task<ActionResult<IReadOnlyList<JobApplicationDto>>> GetAll(CancellationToken token)
+        {
+            var applications = await _applicationService.GetAllAsync(token);
+
+            return Ok(applications);
+        }
+
         [HttpPost]
         public async Task<ActionResult<JobApplicationDto>> Create(CreateJobApplicationRequest request, CancellationToken token)
         {

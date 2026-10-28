@@ -1,5 +1,6 @@
 ﻿
 using JobTrack.Application.Models;
+using JobTrack.Domain.Entities;
 using JobTrack.Infrastructure.Persistence;
 using JobTrack.TestUtilities;
 using Microsoft.AspNetCore.Components.Forms;
@@ -66,12 +67,68 @@ namespace JobTrack.Api.IntegrationTests
         }
 
         [Fact]
-        public async Task GetById_ShouldReturnNotFoundForNonExistentApplication()
+        public async Task GetById_ShouldReturnNotFoundWhenApplicationDoesNotExist()
         {
             var nonExistentId = 999999999;
             var getResponse = await _httpClient.GetAsync($"/api/applications/{nonExistentId}");
             Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
 
+        }
+
+        [Fact]
+        public async Task GetAll_ShouldReturnAllApplications()
+        {
+            await using var scope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+            var applications = new List<JobApplication>
+            {
+                new JobApplication
+                {
+                    Company = "John Deer",
+                    Position = "Software Engnineer",
+                    Salary = 115000,
+                    Status = Domain.Enums.ApplicationStatus.Applied,
+                    DateApplied = new DateOnly(2026, 11, 12)
+                },
+                 new JobApplication
+                {
+                    Company = "Six Flags",
+                    Position = "Ride Operator",
+                    Salary = 29000,
+                    Status = Domain.Enums.ApplicationStatus.Applied,
+                    DateApplied = new DateOnly(2026, 03, 28)
+                }
+            };
+
+            await context.JobApplications.AddRangeAsync(applications);
+            await context.SaveChangesAsync();
+
+            var response = await _httpClient.GetAsync("/api/applications");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>();
+            Assert.NotNull(actualDtos);
+
+            var expectedCount = 2;
+            Assert.Equal(expectedCount, actualDtos.Count);
+
+            var johnDeerDto = actualDtos.Single(x => x.Id == applications[0].Id);
+            var sixFlagsDto = actualDtos.Single(x => x.Id == applications[1].Id);
+
+            JobApplicationAssertions.AssertEqual(applications[0], johnDeerDto);
+            JobApplicationAssertions.AssertEqual(applications[1], sixFlagsDto);
+        }
+
+        [Fact]
+        public async Task GetAll_ShouldReturnEmptyListWhenNoApplicationsExist()
+        {
+            var response = await _httpClient.GetAsync("/api/applications");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>();
+
+            Assert.NotNull(actualDtos);
+            Assert.Empty(actualDtos);
         }
     }
 }

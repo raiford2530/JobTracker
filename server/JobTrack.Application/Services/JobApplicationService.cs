@@ -35,6 +35,14 @@ namespace JobTrack.Application.Services
             return MapToDto(newApplication);
         }
 
+        public async Task<IReadOnlyList<JobApplicationDto>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            var applications = await _repository.GetAllAsync(cancellationToken);
+            var applicationDtos = applications.Select(MapToDto).ToList();
+
+            return applicationDtos;
+        }
+
         public async Task<JobApplicationDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
             var jobApplication = await _repository.GetByIdAsync(id, cancellationToken);

@@ -3,6 +3,7 @@ using JobTrack.Application.Models;
 using JobTrack.Application.Services;
 using JobTrack.Domain.Entities;
 using JobTrack.Domain.Enums;
+using JobTrack.TestUtilities;
 using Moq;
 
 namespace JobTrack.Application.Tests
@@ -158,7 +159,6 @@ namespace JobTrack.Application.Tests
         [Fact]
         public async Task GetByIdAsync_ShouldReturnNullWhenApplicationDoesNotExist()
         {
-
             var id = 10;
             
             _repositoryMock.Setup(repo => repo.GetByIdAsync(
@@ -167,6 +167,68 @@ namespace JobTrack.Application.Tests
             var result = await _service.GetByIdAsync(id);
 
             Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ShouldReturnMappedApplicationsWhenApplicationsExist()
+        {
+            IReadOnlyList<JobApplication> applications = new List<JobApplication>
+            {
+                new JobApplication
+                {
+                    Id = 1,
+                    Company = "Microsoft",
+                    Position = "Software Developer I",
+                    Salary = 2000000,
+                    Status = ApplicationStatus.Applied,
+                    Notes = "Notes 1",
+                    DateApplied = new DateOnly(2026, 01, 05)
+                },
+                new JobApplication
+                {
+                    Id = 2,
+                    Company = "Amazon",
+                    Position = "Software Developer II",
+                    Salary = 250000,
+                    Status = ApplicationStatus.Saved,
+                    Notes = "Notes 2",
+                    DateApplied = new DateOnly(2026, 05, 12)
+                },
+                new JobApplication
+                {
+                    Id = 3,
+                    Company = "Meta",
+                    Position = "Software Developer IV",
+                    Salary = 350000,
+                    Status = ApplicationStatus.Rejected,
+                    Notes = "Notes 3",
+                    DateApplied = new DateOnly(2026, 11, 02)
+                }
+            };
+
+            var expectedCount = 3;
+
+            _repositoryMock.Setup(repo => repo.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(applications);
+
+            var result = await _service.GetAllAsync();
+
+            Assert.NotNull(result);
+            Assert.Equal(expectedCount, result.Count);
+            JobApplicationAssertions.AssertEqual(applications[0], result[0]);
+            JobApplicationAssertions.AssertEqual(applications[1], result[1]);
+            JobApplicationAssertions.AssertEqual(applications[2], result[2]);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ShouldReturnEmptyListWhenNoApplicationsExist()
+        {
+            var emptyList = new List<JobApplication>();
+
+            _repositoryMock.Setup(repo => repo.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(emptyList);
+
+            var result = await _service.GetAllAsync();
+
+            Assert.Empty(result);
         }
     }
 }
