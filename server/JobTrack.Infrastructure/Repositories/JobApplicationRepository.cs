@@ -23,6 +23,12 @@ namespace JobTrack.Infrastructure.Repositories
             return entityEntry.Entity;
         }
 
+        public async Task DeleteAsync(JobApplication application, CancellationToken cancellationToken = default)
+        {
+            _context.JobApplications.Remove(application);
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return await _context.JobApplications.ToListAsync(cancellationToken);

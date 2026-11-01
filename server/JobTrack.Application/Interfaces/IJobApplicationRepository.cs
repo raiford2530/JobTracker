@@ -10,5 +10,6 @@ namespace JobTrack.Application.Interfaces
         Task<JobApplication?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default);
         Task UpdateAsync(JobApplication application, CancellationToken cancellationToken = default);
+        Task DeleteAsync(JobApplication application, CancellationToken cancellationToken = default);
     }
 }

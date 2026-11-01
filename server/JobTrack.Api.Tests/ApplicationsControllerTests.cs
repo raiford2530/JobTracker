@@ -296,5 +296,27 @@ namespace JobTrack.Api.Tests
             var notFoundResult = Assert.IsType<NotFoundResult>(response.Result);
             Assert.Equal(StatusCodes.Status404NotFound, notFoundResult.StatusCode);
         }
+
+        [Fact]
+        public async Task Delete_ShouldReturnNoContentWhenApplicationExists()
+        {
+            _mockService.Setup(service => service.DeleteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+            var response = await _controller.Delete(1, CancellationToken.None);
+
+            var noContentResult = Assert.IsType<NoContentResult>(response);
+            Assert.Equal(StatusCodes.Status204NoContent, noContentResult.StatusCode);
+        }
+
+        [Fact]
+        public async Task Delete_ShouldReturnNotFoundWhenApplicationDoesNotExist()
+        {
+            _mockService.Setup(service => service.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+            var response = await _controller.Delete(1, CancellationToken.None);
+
+            var notFoundResult = Assert.IsType<NotFoundResult>(response);
+            Assert.Equal(StatusCodes.Status404NotFound, notFoundResult.StatusCode);
+        }
     }
 }

@@ -56,5 +56,18 @@ namespace JobTrack.Api.Controllers
 
             return Ok(result);
         }
+
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
+        {
+            var result = await _applicationService.DeleteAsync(id, cancellationToken);
+
+            if (!result)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
     }
 }

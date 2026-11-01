@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.SqlServer.Server;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -197,5 +198,50 @@ namespace JobTrack.Api.IntegrationTests
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
+
+        [Fact]
+        public async Task Delete_ShouldReturnNoContentWhenApplicationExists()
+        {
+            int applicationId;
+
+            await using (var scope = _testingWebApplicationFactory.Services.CreateAsyncScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+                var application = new JobApplication
+                {
+                    Company = "John Deer",
+                    Position = "Software Engnineer",
+                    Salary = 115000,
+                    Status = Domain.Enums.ApplicationStatus.Applied,
+                    DateApplied = new DateOnly(2026, 11, 12)
+                };
+
+                await context.JobApplications.AddAsync(application);
+                await context.SaveChangesAsync();
+
+                applicationId = application.Id;
+            }
+            
+
+            var response = await _httpClient.DeleteAsync($"/api/applications/{applicationId}");
+
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+            await using var verifyScope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+            var verifyContext = verifyScope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+
+            var deletedApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(x => x.Id == applicationId);
+            Assert.Null(deletedApplication);
+        }
+
+        [Fact]
+        public async Task Delete_ShouldReturnNotFoundWhenApplicationDoesNotExist()
+        {
+            var response = await _httpClient.DeleteAsync($"/api/applications/{9999}");
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        }
+
     }
 }

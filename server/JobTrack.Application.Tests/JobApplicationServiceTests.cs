@@ -160,7 +160,7 @@ namespace JobTrack.Application.Tests
         public async Task GetByIdAsync_ShouldReturnNullWhenApplicationDoesNotExist()
         {
             var id = 10;
-            
+
             _repositoryMock.Setup(repo => repo.GetByIdAsync(
             id, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
 
@@ -292,26 +292,69 @@ namespace JobTrack.Application.Tests
         }
 
 
-            [Fact]
-            public async Task UpdateAsync_ShouldReturnNullWhenApplicationDoesNotExist()
+        [Fact]
+        public async Task UpdateAsync_ShouldReturnNullWhenApplicationDoesNotExist()
+        {
+            var updateRequest = new UpdateJobApplicationRequest
             {
-                var updateRequest = new UpdateJobApplicationRequest
-                {
-                    Company = "Lazy Boy II",
-                    Position = "Retailer II",
-                    Salary = 35000,
-                    Status = ApplicationStatus.Applied,
-                    DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08))
-                };
+                Company = "Lazy Boy II",
+                Position = "Retailer II",
+                Salary = 35000,
+                Status = ApplicationStatus.Applied,
+                DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08))
+            };
 
-               
-                _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
 
-                var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
+            _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
 
-                Assert.Null(actualUpdatedApplication);
+            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
 
-                 _repositoryMock.Verify(repo => repo.UpdateAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>()), Times.Never);
-            }
+            Assert.Null(actualUpdatedApplication);
+
+            _repositoryMock.Verify(repo => repo.UpdateAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ShouldReturnTrueWhenApplicationExists()
+        {
+            var application = new JobApplication
+            {
+                Id = 1,
+                Company = "Microsoft",
+                Position = "Data Analyst",
+                Salary = 140000,
+                Status = ApplicationStatus.Offer,
+                DateApplied = new DateOnly(2026, 10, 14)
+            };
+
+
+            _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(application);
+            _repositoryMock.Setup(repo => repo.DeleteAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+            var result = await _service.DeleteAsync(1, CancellationToken.None);
+
+            Assert.True(result);
+
+            _repositoryMock.Verify(repo => repo.DeleteAsync(It.Is<JobApplication>(app =>
+            app.Id == 1 &&
+            app.Company == "Microsoft" &&
+            app.Salary == 140000 &&
+            app.Status == ApplicationStatus.Offer &&
+            app.DateApplied == new DateOnly(2026, 10, 14)), It.IsAny<CancellationToken>()), Times.Once);
+
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ShouldReturnFalseWhenApplicationDoesNotExist()
+        {
+            _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
+            _repositoryMock.Setup(repo => repo.DeleteAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+            var result = await _service.DeleteAsync(1, CancellationToken.None);
+
+            Assert.False(result);
+
+            _repositoryMock.Verify(repo => repo.DeleteAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>()), Times.Never);
         }
     }
+}
