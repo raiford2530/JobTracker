@@ -7,5 +7,6 @@ namespace JobTrack.Application.Services
         Task<JobApplicationDto> CreateAsync(CreateJobApplicationRequest request, CancellationToken cancellationToken = default);
         Task<JobApplicationDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<JobApplicationDto>> GetAllAsync(CancellationToken cancellationToken = default);
+        Task<JobApplicationDto?> UpdateAsync(int id, UpdateJobApplicationRequest request, CancellationToken cancellation = default);
     }
 }

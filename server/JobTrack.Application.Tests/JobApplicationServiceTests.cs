@@ -230,5 +230,88 @@ namespace JobTrack.Application.Tests
 
             Assert.Empty(result);
         }
+
+        [Fact]
+        public async Task UpdateAsync_ShouldReturnUpdatedApplicationWhenApplicationExists()
+        {
+            var updateRequest = new UpdateJobApplicationRequest
+            {
+                Company = "Lazy Boy II",
+                Position = "Retailer II",
+                Salary = 35000,
+                Status = ApplicationStatus.Applied,
+                DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08))
+            };
+
+            var existingApplication = new JobApplication
+            {
+                Id = 1,
+                Company = "Lazy Boy",
+                Position = "Retailer",
+                Salary = 35000,
+                Status = ApplicationStatus.Applied,
+                DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08)),
+                CreatedAt = new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.FromHours(4)),
+                UpdatedAt = new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.FromHours(4))
+            };
+
+
+            var expectedUpdatedApplication = new JobApplicationDto
+            {
+                Id = 1,
+                Company = "Lazy Boy II",
+                Position = "Retailer II",
+                Salary = 35000,
+                Status = ApplicationStatus.Applied,
+                DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08)),
+                CreatedAt = new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.FromHours(4)),
+            };
+
+
+            _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(existingApplication);
+            _repositoryMock.Setup(repo => repo.UpdateAsync(existingApplication, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+            var startTime = DateTimeOffset.UtcNow;
+
+            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
+
+            var endTime = DateTimeOffset.UtcNow;
+
+            Assert.NotNull(actualUpdatedApplication);
+            JobApplicationAssertions.AssertEqual(expectedUpdatedApplication, actualUpdatedApplication, true);
+            Assert.InRange(actualUpdatedApplication.UpdatedAt, startTime, endTime);
+
+            _repositoryMock.Verify(repo => repo.UpdateAsync(It.Is<JobApplication>(
+                app => app.Id == 1 &&
+                app.Company == "Lazy Boy II" &&
+                app.Position == "Retailer II" &&
+                app.Salary == 35000 &&
+                app.Status == ApplicationStatus.Applied &&
+                app.DateApplied == DateOnly.FromDateTime(new DateTime(2026, 10, 08)) &&
+                app.CreatedAt == new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.FromHours(4))), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+
+            [Fact]
+            public async Task UpdateAsync_ShouldReturnNullWhenApplicationDoesNotExist()
+            {
+                var updateRequest = new UpdateJobApplicationRequest
+                {
+                    Company = "Lazy Boy II",
+                    Position = "Retailer II",
+                    Salary = 35000,
+                    Status = ApplicationStatus.Applied,
+                    DateApplied = DateOnly.FromDateTime(new DateTime(2026, 10, 08))
+                };
+
+               
+                _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
+
+                var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
+
+                Assert.Null(actualUpdatedApplication);
+
+                 _repositoryMock.Verify(repo => repo.UpdateAsync(It.IsAny<JobApplication>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+        }
     }
-}

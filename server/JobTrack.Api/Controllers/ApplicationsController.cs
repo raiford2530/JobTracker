@@ -16,25 +16,38 @@ namespace JobTrack.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<JobApplicationDto>>> GetAll(CancellationToken token)
+        public async Task<ActionResult<IReadOnlyList<JobApplicationDto>>> GetAll(CancellationToken cancellationToken)
         {
-            var applications = await _applicationService.GetAllAsync(token);
+            var applications = await _applicationService.GetAllAsync(cancellationToken);
 
             return Ok(applications);
         }
 
         [HttpPost]
-        public async Task<ActionResult<JobApplicationDto>> Create(CreateJobApplicationRequest request, CancellationToken token)
+        public async Task<ActionResult<JobApplicationDto>> Create(CreateJobApplicationRequest request, CancellationToken cancellationToken)
         {
-            var result = await _applicationService.CreateAsync(request, token);
+            var result = await _applicationService.CreateAsync(request, cancellationToken);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Id}, result);
         }
 
         [HttpGet("{id:int}")]
-        public async Task<ActionResult<JobApplicationDto?>> GetById(int id, CancellationToken token)
+        public async Task<ActionResult<JobApplicationDto>> GetById(int id, CancellationToken cancellationToken)
         {
-            var result = await _applicationService.GetByIdAsync(id, token);
+            var result = await _applicationService.GetByIdAsync(id, cancellationToken);
+
+            if(result == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(result);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<JobApplicationDto>> Update(int id, UpdateJobApplicationRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _applicationService.UpdateAsync(id, request, cancellationToken);
 
             if(result == null)
             {

@@ -55,6 +55,29 @@ namespace JobTrack.Application.Services
             return MapToDto(jobApplication);
         }
 
+        public async Task<JobApplicationDto?> UpdateAsync(int id, UpdateJobApplicationRequest request, CancellationToken cancellationToken = default)
+        {
+            var existingApplication = await _repository.GetByIdAsync(id, cancellationToken);
+
+            if(existingApplication == null)
+            {
+                return null;
+            }
+
+            existingApplication.Company = request.Company;
+            existingApplication.Position = request.Position;
+            existingApplication.Salary = request.Salary;
+            existingApplication.Status = request.Status;
+            existingApplication.Notes = request.Notes;
+            existingApplication.JobUrl = request.JobUrl;
+            existingApplication.DateApplied = request.DateApplied;
+            existingApplication.UpdatedAt = DateTimeOffset.UtcNow;
+
+            await _repository.UpdateAsync(existingApplication, cancellationToken);
+
+            return MapToDto(existingApplication);
+        }
+
         private JobApplicationDto MapToDto(JobApplication jobApplication)
         {
             var dto = new JobApplicationDto

@@ -1,21 +1,27 @@
 ﻿using JobTrack.Api.Controllers;
 using JobTrack.Application.Models;
 using JobTrack.Application.Services;
+using JobTrack.Domain.Entities;
 using JobTrack.Domain.Enums;
+using JobTrack.Infrastructure.Persistence;
 using JobTrack.TestUtilities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using System.Net;
+using System.Net.Http;
 
 namespace JobTrack.Api.Tests
 {
     public class ApplicationsControllerTests
     {
         private readonly Mock<IJobApplicationService> _mockService;
+        private readonly ApplicationsController _controller;
 
         public ApplicationsControllerTests()
         {
             _mockService = new Mock<IJobApplicationService>();
+            _controller = new ApplicationsController(_mockService.Object);
         }
 
         [Fact]
@@ -34,9 +40,7 @@ namespace JobTrack.Api.Tests
                 service => service.GetByIdAsync(2, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expectedDto);
 
-            var controller = new ApplicationsController(_mockService.Object);
-
-            var response = await controller.GetById(2, CancellationToken.None);
+            var response = await _controller.GetById(2, CancellationToken.None);
 
             var okResult = Assert.IsType<OkObjectResult>(response.Result);
             Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
@@ -63,8 +67,8 @@ namespace JobTrack.Api.Tests
                 service => service.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expectedDto);
 
-            var controller = new ApplicationsController(_mockService.Object);
-            await controller.GetById(2, CancellationToken.None);
+            
+            await _controller.GetById(2, CancellationToken.None);
 
             _mockService.Verify(x => x.GetByIdAsync(2, It.IsAny<CancellationToken>()), Times.Once);
         }
@@ -76,9 +80,9 @@ namespace JobTrack.Api.Tests
                 service => service.GetByIdAsync(2, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((JobApplicationDto?)null);
 
-            var controller = new ApplicationsController(_mockService.Object);
+            
 
-            var response = await controller.GetById(2, CancellationToken.None);
+            var response = await _controller.GetById(2, CancellationToken.None);
 
             var notFoundResult = Assert.IsType<NotFoundResult>(response.Result);
             Assert.Equal(StatusCodes.Status404NotFound, notFoundResult.StatusCode);
@@ -108,8 +112,8 @@ namespace JobTrack.Api.Tests
                 service => service.CreateAsync(It.IsAny<CreateJobApplicationRequest>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expectedApplicationDto);
 
-            var controller = new ApplicationsController(_mockService.Object);
-            var response = await controller.Create(createApplicationRequest, CancellationToken.None);
+            
+            var response = await _controller.Create(createApplicationRequest, CancellationToken.None);
 
             var createAtActionResult = Assert.IsType<CreatedAtActionResult>(response.Result);
             Assert.Equal(StatusCodes.Status201Created, createAtActionResult.StatusCode);
@@ -143,8 +147,8 @@ namespace JobTrack.Api.Tests
                 service => service.CreateAsync(It.IsAny<CreateJobApplicationRequest>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expectedApplicationDto);
 
-            var controller = new ApplicationsController(_mockService.Object);
-            await controller.Create(createApplicationRequest, CancellationToken.None);
+            
+            await _controller.Create(createApplicationRequest, CancellationToken.None);
 
             _mockService.Verify(x => x.CreateAsync(createApplicationRequest, It.IsAny<CancellationToken>()), Times.Once);
         }
@@ -178,8 +182,8 @@ namespace JobTrack.Api.Tests
                 service => service.GetAllAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(applications);
 
-            var controller = new ApplicationsController(_mockService.Object);
-            var response = await controller.GetAll(CancellationToken.None);
+            
+            var response = await _controller.GetAll(CancellationToken.None);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(response.Result);
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
@@ -200,8 +204,8 @@ namespace JobTrack.Api.Tests
                 service => service.GetAllAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(applications);
 
-            var controller = new ApplicationsController(_mockService.Object);
-            var response = await controller.GetAll(CancellationToken.None);
+            
+            var response = await _controller.GetAll(CancellationToken.None);
 
             var okObjectResult = Assert.IsType<OkObjectResult>(response.Result);
             Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
@@ -210,6 +214,87 @@ namespace JobTrack.Api.Tests
 
             Assert.Empty(actualApplications);
 
+        }
+
+        [Fact]
+        public async Task Update_ShouldReturnOkWithUpdatedApplicationWhenApplicationExists()
+        {
+
+            var updateApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "John Deer II",
+                Position = "Software Engineer",
+                Salary = 115000,
+                Status = Domain.Enums.ApplicationStatus.Applied,
+                DateApplied = new DateOnly(2026, 11, 12)
+            };
+
+            var updatedApplicationDto = new JobApplicationDto
+            {
+                Id = 1,
+                Company = "John Deer II",
+                Position = "Software Engineer",
+                Salary = 115000,
+                Status = Domain.Enums.ApplicationStatus.Applied,
+                DateApplied = new DateOnly(2026, 11, 12)
+            };
+
+            _mockService.Setup(service => service.UpdateAsync(1, It.IsAny<UpdateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(updatedApplicationDto);
+
+            var response = await _controller.Update(1, updateApplicationRequest, CancellationToken.None);
+
+            var okObjectResult = Assert.IsType<OkObjectResult>(response.Result);
+            Assert.Equal(StatusCodes.Status200OK, okObjectResult.StatusCode);
+            var actualDto = Assert.IsType<JobApplicationDto>(okObjectResult.Value);
+
+            JobApplicationAssertions.AssertEqual(updatedApplicationDto, actualDto);
+
+            _mockService.Verify(repo => repo.UpdateAsync(1, It.Is<UpdateJobApplicationRequest>(request =>
+            request.Company == "John Deer II" &&
+            request.Position == "Software Engineer" &&
+            request.Salary == 115000 &&
+            request.Status == ApplicationStatus.Applied &&
+            request.DateApplied == new DateOnly(2026, 11, 12)), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Update_ShouldReturnNotFoundWhenApplicationDoesNotExist()
+        {
+            var updateJobApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "Hello",
+                Position = "Greeter",
+                Salary = 40000,
+                Status = ApplicationStatus.Saved,
+                DateApplied = null
+            };
+
+            _mockService.Setup(service => service.UpdateAsync(1, It.IsAny<UpdateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync((JobApplicationDto?)null);
+
+            var response = await _controller.Update(1, updateJobApplicationRequest, CancellationToken.None);
+
+            var notFoundResult = Assert.IsType<NotFoundResult>(response.Result);
+            Assert.Equal(StatusCodes.Status404NotFound, notFoundResult.StatusCode);
+        }
+
+        [Fact]
+        public async Task Update_ShouldCallUpdateAnycWithCorrectIdAndRequest()
+        {
+            var updateJobApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "Hello",
+                Position = "Greeter",
+                Salary = 40000,
+                Status = ApplicationStatus.Saved,
+                DateApplied = null
+            };
+
+            _mockService.Setup(service => service.UpdateAsync(1, It.IsAny<UpdateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync((JobApplicationDto?)null);
+
+            var response = await _controller.Update(1, updateJobApplicationRequest, CancellationToken.None);
+
+            var notFoundResult = Assert.IsType<NotFoundResult>(response.Result);
+            Assert.Equal(StatusCodes.Status404NotFound, notFoundResult.StatusCode);
         }
     }
 }

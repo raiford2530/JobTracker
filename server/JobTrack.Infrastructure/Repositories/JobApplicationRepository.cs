@@ -34,5 +34,11 @@ namespace JobTrack.Infrastructure.Repositories
 
             return entity;
         }
+
+        public async Task UpdateAsync(JobApplication application, CancellationToken cancellationToken = default)
+        {
+            _context.JobApplications.Update(application);
+            await _context.SaveChangesAsync(cancellationToken);
+        }
     }
 }

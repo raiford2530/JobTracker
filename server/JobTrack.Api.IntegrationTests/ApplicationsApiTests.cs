@@ -5,6 +5,7 @@ using JobTrack.Infrastructure.Persistence;
 using JobTrack.TestUtilities;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
@@ -129,6 +130,72 @@ namespace JobTrack.Api.IntegrationTests
 
             Assert.NotNull(actualDtos);
             Assert.Empty(actualDtos);
+        }
+
+        [Fact]
+        public async Task Update_ShouldReturnOkWithUpdatedApplicationWhenApplicationExists()
+        {
+            await using var scope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+            var application = new JobApplication
+            {
+                Company = "John Deer",
+                Position = "Software Engnineer",
+                Salary = 115000,
+                Status = Domain.Enums.ApplicationStatus.Applied,
+                DateApplied = new DateOnly(2026, 11, 12)
+            };
+
+            var entry = await context.JobApplications.AddAsync(application);
+            await context.SaveChangesAsync();
+
+            var originalApplication = entry.Entity;
+
+            var updateApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "John Deer II",
+                Position = "Software Engnineer",
+                Salary = 115000,
+                Status = Domain.Enums.ApplicationStatus.Applied,
+                DateApplied = new DateOnly(2026, 11, 12)
+            };
+
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{originalApplication.Id}", updateApplicationRequest);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var actualDto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
+
+            Assert.NotNull(actualDto);
+            JobApplicationAssertions.AssertEqual(updateApplicationRequest, actualDto);
+
+            await using var verifyScope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+
+            var verifyContext = verifyScope.ServiceProvider
+                .GetRequiredService<JobTrackDbContext>();
+
+            var savedApplication = await verifyContext.JobApplications
+                .AsNoTracking()
+                .SingleAsync(x => x.Id == originalApplication.Id);
+
+            JobApplicationAssertions.AssertEqual(updateApplicationRequest, savedApplication);
+        }
+
+        [Fact]
+        public async Task Update_ShouldReturnNotFoundWhenApplicationDoesNotExists()
+        {
+
+            var updateApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "John Deer II",
+                Position = "Software Engnineer",
+                Salary = 115000,
+                Status = Domain.Enums.ApplicationStatus.Applied,
+                DateApplied = new DateOnly(2026, 11, 12)
+            };
+
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{9999}", updateApplicationRequest);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
 }
