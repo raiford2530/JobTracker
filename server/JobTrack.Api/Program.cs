@@ -28,6 +28,7 @@ namespace JobTrack.Api
             builder.Services.AddOpenApi();
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
             var app = builder.Build();
 
