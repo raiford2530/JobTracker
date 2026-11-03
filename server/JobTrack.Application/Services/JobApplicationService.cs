@@ -1,20 +1,36 @@
-﻿using JobTrack.Application.Interfaces;
+﻿using FluentValidation;
+using JobTrack.Application.Interfaces;
 using JobTrack.Application.Models;
 using JobTrack.Domain.Entities;
+using System.Runtime.CompilerServices;
 
 namespace JobTrack.Application.Services
 {
     public class JobApplicationService : IJobApplicationService
     {
         private readonly IJobApplicationRepository _repository;
+        private readonly IValidator<CreateJobApplicationRequest> _createJobApplicationValidator;
+        private readonly IValidator<UpdateJobApplicationRequest> _updateJobApplicationValidator;
 
-        public JobApplicationService(IJobApplicationRepository repository)
+        public JobApplicationService(IJobApplicationRepository repository,
+            IValidator<CreateJobApplicationRequest> createJobApplicationValidator,
+            IValidator<UpdateJobApplicationRequest> updateJobApplicationValidator)
         {
             _repository = repository;
+            _createJobApplicationValidator = createJobApplicationValidator;
+            _updateJobApplicationValidator = updateJobApplicationValidator;
         }
 
         public async Task<JobApplicationDto> CreateAsync(CreateJobApplicationRequest request, CancellationToken cancellationToken = default)
         {
+
+            var validationResult = await _createJobApplicationValidator.ValidateAsync(request, cancellationToken);
+
+            if(!validationResult.IsValid)
+            {
+                throw new ValidationException(validationResult.Errors);
+            }
+
             var now = DateTimeOffset.UtcNow;
 
             var jobApplication = new JobApplication
@@ -71,6 +87,13 @@ namespace JobTrack.Application.Services
 
         public async Task<JobApplicationDto?> UpdateAsync(int id, UpdateJobApplicationRequest request, CancellationToken cancellationToken = default)
         {
+            var validationResult = await _updateJobApplicationValidator.ValidateAsync(request, cancellationToken);
+
+            if (!validationResult.IsValid)
+            {
+                throw new ValidationException(validationResult.Errors);
+            }
+
             var existingApplication = await _repository.GetByIdAsync(id, cancellationToken);
 
             if(existingApplication == null)

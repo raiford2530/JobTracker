@@ -1,6 +1,9 @@
 
+using FluentValidation;
+using JobTrack.Api.ExceptionHandling;
 using JobTrack.Application.Interfaces;
 using JobTrack.Application.Services;
+using JobTrack.Application.Validators;
 using JobTrack.Infrastructure.Persistence;
 using JobTrack.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -20,11 +23,15 @@ namespace JobTrack.Api
             builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
             builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
             builder.Services.AddControllers();
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateJobApplicationRequestValidator>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 
             var app = builder.Build();
 
+            app.UseExceptionHandler();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {

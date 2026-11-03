@@ -1,4 +1,5 @@
 ﻿
+using FluentValidation;
 using JobTrack.Application.Models;
 using JobTrack.Domain.Entities;
 using JobTrack.Infrastructure.Persistence;
@@ -241,6 +242,78 @@ namespace JobTrack.Api.IntegrationTests
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 
+        }
+
+        [Fact]
+        public async Task Create_ShouldReturnBadRequestWhenRequestIsInvalid()
+        {
+            var application = new CreateJobApplicationRequest
+            {
+                Company = "",
+                Salary = 20000
+            };
+
+            var response = await _httpClient.PostAsJsonAsync("/api/applications", application);
+
+            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.NotNull(problemDetail);
+            Assert.True(problemDetail.Errors.ContainsKey("Company"));
+            Assert.True(problemDetail.Errors.ContainsKey("Position"));
+
+            await using var scope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+            Assert.False(await context.JobApplications.AnyAsync());
+        }
+
+        [Fact]
+        public async Task Update_ShouldReturnBadRequestWhenRequestIsInvalid()
+        {
+            int applicationId;
+            JobApplication application;
+
+            await using (var scope = _testingWebApplicationFactory.Services.CreateAsyncScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+
+                application = new JobApplication
+                {
+                    Company = "Micosoft",
+                    Position = "Software Engineer",
+                    Salary = 145000,
+                    Status = Domain.Enums.ApplicationStatus.Applied,
+                    DateApplied = null
+                };
+
+                await context.AddAsync(application, CancellationToken.None);
+                await context.SaveChangesAsync(CancellationToken.None);
+
+                applicationId = application.Id;
+            }
+            
+
+            var updateJobApplicationRequest = new UpdateJobApplicationRequest
+            {
+                Company = "",
+                Salary = 20000
+            };
+
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{applicationId}", updateJobApplicationRequest);
+
+            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.NotNull(problemDetail);
+            Assert.Contains("Company", problemDetail.Errors.Keys);
+            Assert.Contains("Position", problemDetail.Errors.Keys);
+
+            await using var verifyScope = _testingWebApplicationFactory.Services.CreateAsyncScope();
+            var verifyContext = verifyScope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
+
+            var actualApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(app => app.Id == applicationId);
+            Assert.NotNull(actualApplication);
+            JobApplicationAssertions.AssertEqual(application, actualApplication);
         }
 
     }

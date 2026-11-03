@@ -1,4 +1,6 @@
-﻿using JobTrack.Application.Interfaces;
+﻿using FluentValidation;
+using FluentValidation.Results;
+using JobTrack.Application.Interfaces;
 using JobTrack.Application.Models;
 using JobTrack.Application.Services;
 using JobTrack.Domain.Entities;
@@ -11,13 +13,23 @@ namespace JobTrack.Application.Tests
     public class JobApplicationServiceTests
     {
         private readonly Mock<IJobApplicationRepository> _repositoryMock;
+        private readonly Mock<IValidator<CreateJobApplicationRequest>> _createJobApplicationValidatorMock;
+        private readonly Mock<IValidator<UpdateJobApplicationRequest>> _updateJobApplicationValidatorMock;
         private readonly JobApplicationService _service;
 
         public JobApplicationServiceTests()
         {
             _repositoryMock = new Mock<IJobApplicationRepository>();
-            _service = new JobApplicationService(_repositoryMock.Object);
+            _createJobApplicationValidatorMock = new Mock<IValidator<CreateJobApplicationRequest>>();
+            _updateJobApplicationValidatorMock = new Mock<IValidator<UpdateJobApplicationRequest>>();
+            _service = new JobApplicationService(_repositoryMock.Object, 
+                _createJobApplicationValidatorMock.Object, _updateJobApplicationValidatorMock.Object);
+
+   
+            _createJobApplicationValidatorMock.Setup(x => x.ValidateAsync(It.IsAny<CreateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidationResult());
+            _updateJobApplicationValidatorMock.Setup(x => x.ValidateAsync(It.IsAny<UpdateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidationResult());
         }
+
         [Fact]
         public async Task CreateAsync_ShouldReturnCreatedApplication()
         {
