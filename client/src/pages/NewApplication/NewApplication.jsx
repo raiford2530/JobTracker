@@ -1,27 +1,40 @@
+import { useState } from 'react';
 import {useNavigate, useOutletContext} from 'react-router'
 import utils from '../../utils'
 
 export default function NewApplication() {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState("");
     const { addApplication } = useOutletContext();
     const navigate = useNavigate();
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
+
         const formData = new FormData(event.currentTarget);
         const newApplication = {
-            id: crypto.randomUUID(),
             ...Object.fromEntries(formData.entries()),
         }
-        newApplication.salary = utils.convertToNumber(newApplication.salary);
-        newApplication.dateApplied = utils.convertToDate(newApplication.dateApplied);
-        
-        addApplication(newApplication);
 
-        navigate('/applications');
+        newApplication.salary = utils.convertToNumber(newApplication.salary);
+        newApplication.dateApplied = newApplication.dateApplied.trim() === '' ? null : newApplication.dateApplied;
+        
+        try{
+            setSubmitError("");
+            setIsSubmitting(true);
+            await addApplication(newApplication);
+
+            navigate('/applications');
+        } catch(error){
+            setSubmitError(error.message);
+        } finally{
+            setIsSubmitting(false);
+        }       
     }
 
     return (
         <form onSubmit={handleSubmit}>
+            {submitError && <p>{submitError}</p>}
             <h2>New Application</h2>
             <div>
                 <label htmlFor="company">Company</label>
@@ -58,7 +71,7 @@ export default function NewApplication() {
                 <label htmlFor="notes">Notes</label>
                 <textarea name="notes" id="notes" placeholder="Notes"></textarea>
             </div>
-            <button type="submit">Add Application</button>
+            <button type="submit" disabled={isSubmitting}>Add Application</button>
 
         </form>
     )
