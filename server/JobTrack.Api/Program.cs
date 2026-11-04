@@ -7,6 +7,7 @@ using JobTrack.Application.Validators;
 using JobTrack.Infrastructure.Persistence;
 using JobTrack.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 namespace JobTrack.Api
 {
@@ -18,11 +19,14 @@ namespace JobTrack.Api
 
             // Add services to the container.
             builder.Services.AddDbContext<JobTrackDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("TestConnection")));
 
             builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
             builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
             builder.Services.AddValidatorsFromAssemblyContaining<CreateJobApplicationRequestValidator>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
