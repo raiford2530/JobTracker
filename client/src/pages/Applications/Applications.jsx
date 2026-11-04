@@ -8,15 +8,37 @@ function sortApplications(applications, sortBy){
 
   switch(sortBy){
     case 'newest': 
-      return sortedApplications.sort((a,b) => b.dateApplied - a.dateApplied);
+      return sortedApplications.sort((a,b) =>{
+        if(a.dateApplied == null && b.dateApplied == null ||
+          a.dateApplied == b.dateApplied){
+              return 0;
+        }
+        if(a.dateApplied == null) return 1;
+        if(b.dateApplied == null) return -1;
+
+        return a.dateApplied < b.dateApplied ? 1 : -1
+      });
     case 'oldest': 
-      return sortedApplications.sort((a,b) => a.dateApplied - b.dateApplied);
+      return sortedApplications.sort((a,b) =>{
+        if(a.dateApplied == null && b.dateApplied == null ||
+          a.dateApplied == b.dateApplied){
+              return 0;
+        }
+        if(a.dateApplied == null) return 1;
+        if(b.dateApplied == null) return -1;
+
+        return a.dateApplied > b.dateApplied ? 1 : -1
+      });
     case 'companyAsc': 
       return sortedApplications.sort((a,b) => a.company.localeCompare(b.company));
     case 'companyDesc': 
       return sortedApplications.sort((a,b) => b.company.localeCompare(a.company));
     case 'salaryAsc': 
       return sortedApplications.sort((a,b) => {
+        if(a.salary == null && b.salary == null ||
+            a.salary == b.salary){
+              return 0;
+        }
         if(a.salary == null) return 1;
         if(b.salary == null) return -1;
 
@@ -24,6 +46,10 @@ function sortApplications(applications, sortBy){
       });
     case 'salaryDesc': 
       return sortedApplications.sort((a,b) => {
+        if(a.salary == null && b.salary == null ||
+            a.salary == b.salary){
+              return 0;
+        }
         if(a.salary == null) return 1;
         if(b.salary == null) return -1;
 
@@ -35,10 +61,21 @@ function sortApplications(applications, sortBy){
 }
 
 export default function Applications() {
-  const { applications, deleteApplication } = useOutletContext();
+  const { applications, deleteApplication, loading, error } = useOutletContext();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
+
+  if(loading){
+    return <p>Loading applications...</p>
+  }
+
+  if(error){
+    return <div>
+      <h2>Error</h2>
+      <p>{error}</p>
+    </div>
+  }
 
   function handleSearchChange(event){
     const value = event.target.value;
@@ -74,12 +111,12 @@ export default function Applications() {
         <input type="search" onChange={handleSearchChange} className={styles.searchBar}
         placeholder='Search company or position' value={searchTerm}/> 
         <select className={styles.filter} onChange={handleStatusFilterChange} value={statusFilter}>
-          <option value="all">All Statuses</option>
-          <option value="saved">Saved</option>
-          <option value="applied">Applied</option>
-          <option value="interview">Interview</option>
-          <option value="offer">Offer</option>
-          <option value="rejected">Rejected</option>
+          <option value="All">All Statuses</option>
+          <option value="Saved">Saved</option>
+          <option value="Applied">Applied</option>
+          <option value="Interview">Interview</option>
+          <option value="Offer">Offer</option>
+          <option value="Rejected">Rejected</option>
         </select>
         <select className={styles.filter} onChange={handleSortChange} value={sortBy}>
           <option value="newest">Newest Applied</option>
@@ -96,23 +133,22 @@ export default function Applications() {
       </div>
 
       <div className={styles.applicationCardsContainer}>
-        { sortedApplications.length > 0 ?
+        { applications.length === 0 && <p>No applications yet</p>}
+        { (applications.length > 0 && sortedApplications.length > 0) &&
 
           sortedApplications.map((application) => (
             <ApplicationCard 
               key={application.id} 
               application={application}
               onDelete={deleteApplication} />
-          )) :
-          <p>No applications were found based on the search and filter criteria.</p>
-        }
+          ))}
+          {(applications.length > 0 && sortedApplications.length === 0) && <p>No applications were found based on the search and filter criteria.</p>}    
         <div>
           <Link to="/applications/new" className={styles.addApplicationButton}>
             Add Application
           </Link>
         </div>
       </div>
-
     </div>
   )
 }

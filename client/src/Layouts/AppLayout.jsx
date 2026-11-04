@@ -1,35 +1,31 @@
 import { Outlet } from 'react-router'
 import { useState, useEffect } from 'react'
-import APPLICATIONS from '../sampledata/data'
 import Sidebar from '../components/Sidebar/Sidebar'
 import styles from './AppLayout.module.css'
-import utils from '../utils.js'
+import { api } from '../api/applicationsApi.js'
 
 export default function AppLayout() {
 
-  const [applications, setApplications] = useState(() => {
-    const savedApplications = localStorage.getItem('applications');
-
-    if (savedApplications) {
-      let parsedApplications = JSON.parse(savedApplications);
-      parsedApplications = parsedApplications.map(app => 
-        {
-          app.dateApplied = utils.convertToDate(app.dateApplied);
-          app.salary = utils.convertToNumber(app.salary);
-          return app;
-        });
-
-      let newApplications = parsedApplications;
-
-      return parsedApplications;
-    }
-
-    return APPLICATIONS;
-  });
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    localStorage.setItem('applications', JSON.stringify(applications));
-  }, [applications]);
+    async function loadApplications(){
+      try{
+        const loadedApplications = await api.getApplications();
+        setApplications(loadedApplications);
+      }catch(error){
+        console.log(error);
+        setError(error.message);
+      }finally{
+        setLoading(false);
+      }
+    }
+
+    loadApplications();
+
+  }, []);
 
   function addApplication(application){
     setApplications(prevApplications => [...prevApplications, application]);
@@ -54,6 +50,8 @@ export default function AppLayout() {
 
   const appContext = {
     applications,
+    error,
+    loading,
     addApplication,
     updateApplication,
     deleteApplication

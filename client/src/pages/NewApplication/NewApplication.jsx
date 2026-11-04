@@ -43,11 +43,11 @@ export default function NewApplication() {
                 <label htmlFor="status">Status</label>
                 <select name="status" id="status" required defaultValue="">
                     <option value="" disabled>Select Status</option>
-                    <option value="applied">Applied</option>
-                    <option value="saved">Saved</option>
-                    <option value="interview">Interview</option>
-                    <option value="offer">Offer</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Saved">Saved</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Offer">Offer</option>
+                    <option value="Rejected">Rejected</option>
                 </select>
             </div>
             <div>

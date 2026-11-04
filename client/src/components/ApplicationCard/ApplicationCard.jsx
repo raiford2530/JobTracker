@@ -5,10 +5,10 @@ import {Link} from 'react-router'
 
 export default function ApplicationCard({ application, onDelete }) {
 
-        const appliedStatus = application.status === 'applied' ||
-            application.status === 'interview' ||
-            application.status === 'offer' ||
-            application.status === 'rejected' && 
+        const appliedStatus = application.status === 'Applied' ||
+            application.status === 'Interview' ||
+            application.status === 'Offer' ||
+            application.status === 'Rejected' && 
             application.dateApplied ?
             <p className={styles.subText}>Applied: {utils.convertDateToAbbreviatedString(application.dateApplied)}</p> :
             <p className={styles.subText}>Not Yet Applied</p>;
