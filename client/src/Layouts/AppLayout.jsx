@@ -48,11 +48,11 @@ export default function AppLayout() {
     })
   }
 
-  function deleteApplication(id){
-    setApplications(prevApplications => { 
-      return prevApplications.filter(application => application.id !== id);
-   
-    })
+  async function deleteApplication(id){
+      await api.deleteApplication(id);
+      setApplications(prevApplications => { 
+        return prevApplications.filter(application => application.id !== id)
+      });
   }
 
   const appContext = {

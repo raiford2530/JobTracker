@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import styles from './ApplicationCard.module.css';
 import Badge from '../Badge/Badge'
 import utils from '../../utils'
 import {Link} from 'react-router'
 
 export default function ApplicationCard({ application, onDelete }) {
+        const [deleteError, setDeleteError] = useState('');
 
         const appliedStatus = application.status === 'Applied' ||
             application.status === 'Interview' ||
@@ -12,6 +14,20 @@ export default function ApplicationCard({ application, onDelete }) {
             application.dateApplied ?
             <p className={styles.subText}>Applied: {utils.convertDateToAbbreviatedString(application.dateApplied)}</p> :
             <p className={styles.subText}>Not Yet Applied</p>;
+
+        async function deleteApplication(id){
+            var confirm = window.confirm("Are you sure you want to delete?");
+
+            if(confirm){
+                try{
+                    setDeleteError('');
+                    await onDelete(id);
+                }catch(error){
+                    setDeleteError(error.message);
+                }
+                
+            }
+        }
         
         return (
         <div className={`flex ${styles.applicationCard}`}>
@@ -27,13 +43,14 @@ export default function ApplicationCard({ application, onDelete }) {
                 <Link to={`${application.id}`}>
                     Details
                 </Link>
-                <button onClick={() => onDelete(application.id)}>
+                <button onClick={() => deleteApplication(application.id)}>
                     Delete
                 </button>
                 <Link to={`${application.id}/edit`}>
                     Edit
                 </Link>
             </div>
+            {deleteError && <p>{deleteError}</p>}
         </div>
         )
     }

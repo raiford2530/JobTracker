@@ -23,5 +23,14 @@ export const api = {
         }
 
         return response.json();
+    },
+    async deleteApplication(id){
+        const response = await fetch(`/api/applications/${id}`, {
+            method: 'DELETE'
+        });
+
+        if(!response.ok){
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
     }
 }
