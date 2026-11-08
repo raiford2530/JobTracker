@@ -38,14 +38,17 @@ export default function AppLayout() {
     }
   }
 
-  function updateApplication(updatedApplication){
+  async function updateApplication(id, updatedApplication){
+    const updatedApplicationDto = await api.updateApplication(id, updatedApplication)
     setApplications(prevApplications => {
       return prevApplications.map(application => 
-        application.id === updatedApplication.id ?
-        updatedApplication :
+        application.id === id ?
+        updatedApplicationDto :
         application
       )
     })
+
+    return updatedApplicationDto;
   }
 
   async function deleteApplication(id){

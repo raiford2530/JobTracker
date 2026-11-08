@@ -9,7 +9,21 @@ export const api = {
 
         return response.json();
     },
-    async createApplication(application){
+    async getApplicationById(id) {
+
+        const response = await fetch(`/api/applications/${id}`);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        if(response.status === 404){
+            return null;
+        }
+
+        return response.json();
+    },
+    async createApplication(application) {
         const response = await fetch("/api/applications", {
             method: 'POST',
             headers: {
@@ -24,13 +38,28 @@ export const api = {
 
         return response.json();
     },
-    async deleteApplication(id){
+    async deleteApplication(id) {
         const response = await fetch(`/api/applications/${id}`, {
             method: 'DELETE'
         });
 
-        if(!response.ok){
+        if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
+    },
+    async updateApplication(id, request) {
+        const response = await fetch(`/api/applications/${id}`, {
+            method: 'PUT',
+            headers: {
+                "Content-Type": 'application/json'
+            },
+            body: JSON.stringify(request)
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status} `);
+        }
+
+        return response.json();
     }
 }
