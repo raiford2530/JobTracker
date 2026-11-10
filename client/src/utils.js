@@ -4,15 +4,27 @@ export default {
         return isNaN(numberValue) ? null : numberValue;
     },
     convertToDate: function(value) {
-        const dateValue = new Date(value);
-        return isNaN(dateValue.getTime()) ? null : dateValue;
+        if(value == null){
+            return null;
+        }
+
+        const[year, month, day] = value.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        
+        return isNaN(date.getTime()) ? null : date;
     },
-    convertDateToString: function(date){
-        const newDate = new Date(date);
-        return newDate.toISOString().split('T')[0];
+    convertDateToStringYYYYmmdd: function(date){
+        if(!(date instanceof Date) || isNaN(date)){
+            return '';
+        }
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+        const dd = String(date.getDate()).padStart(2, '0');
+
+        return `${yyyy}-${mm}-${dd}`;
     },
     convertDateToAbbreviatedString: function(date){
-        const resultDate = new Date(date);
+        const resultDate = this.convertToDate(date);
         const dateFormatter = new Intl.DateTimeFormat('en-us', {
         year: 'numeric',
         month: 'short',

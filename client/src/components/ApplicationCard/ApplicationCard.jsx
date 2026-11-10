@@ -40,15 +40,15 @@ export default function ApplicationCard({ application, onDelete }) {
                 <Badge status={application.status} className={styles.center}/>
             </div>
             <div className={`flex ${styles.actionButtons}`}>
-                <Link to={`${application.id}`}>
+                <Link to={`${application.id}`} className={`btn secondary btn-link ${styles.actionButton}`}>
                     Details
                 </Link>
-                <button onClick={() => deleteApplication(application.id)}>
-                    Delete
-                </button>
-                <Link to={`${application.id}/edit`}>
+                <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`}>
                     Edit
                 </Link>
+                <button className={`btn danger ${styles.actionButton}`} onClick={() => deleteApplication(application.id)}>
+                    Delete
+                </button>
             </div>
             {deleteError && <p>{deleteError}</p>}
         </div>

@@ -63,7 +63,7 @@ function sortApplications(applications, sortBy){
 export default function Applications() {
   const { applications, deleteApplication, loading, error } = useOutletContext();
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
 
   if(loading){
@@ -98,7 +98,7 @@ export default function Applications() {
     const matchesSearch = application.company.toLowerCase().includes(search) || 
       application.position.toLowerCase().includes(search);
 
-    const matchesFilter = statusFilter === 'all' || application.status === statusFilter;
+    const matchesFilter = statusFilter === 'All' || application.status === statusFilter;
       
     return matchesSearch && matchesFilter;
   });

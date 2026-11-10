@@ -5,6 +5,7 @@ import utils from '../../utils'
 export default function NewApplication() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
+    const [showDateApplied, setShowDateApplied] = useState(false);
     const { addApplication } = useOutletContext();
     const navigate = useNavigate();
 
@@ -32,6 +33,15 @@ export default function NewApplication() {
         }       
     }
 
+    function onStatusChange(event){
+        const value = event.target.value;
+        if(value !== 'Saved'){
+            setShowDateApplied(true);
+        }else{
+            setShowDateApplied(false);
+        }
+    }
+
     return (
         <form onSubmit={handleSubmit}>
             {submitError && <p>{submitError}</p>}
@@ -48,13 +58,13 @@ export default function NewApplication() {
                 <label htmlFor="salary">Salary</label>
                 <input type="number" name="salary" id="salary" />
             </div>
-            <div>
+            {showDateApplied && <div>
                 <label htmlFor="dateApplied">Date Applied</label>
                 <input type="date" name="dateApplied" id="dateApplied" />
-            </div>
+            </div>}
             <div>
                 <label htmlFor="status">Status</label>
-                <select name="status" id="status" required defaultValue="">
+                <select name="status" id="status" required defaultValue="" onChange={onStatusChange}>
                     <option value="" disabled>Select Status</option>
                     <option value="Applied">Applied</option>
                     <option value="Saved">Saved</option>

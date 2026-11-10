@@ -8,6 +8,7 @@ export default function EditApplication() {
     const [application, setApplication] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [showDateApplied, setShowDateApplied] = useState(null);
     const [submitError, setSubmitError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { updateApplication } = useOutletContext();
@@ -16,16 +17,16 @@ export default function EditApplication() {
 
     useEffect(() => {
 
-        async function loadApplication(){
-            try{
+        async function loadApplication() {
+            try {
                 setIsLoading(true);
                 setError('');
                 const id = Number(applicationId);
                 const existingApplication = await api.getApplicationById(id)
                 setApplication(existingApplication);
-            }catch(error){
+            } catch (error) {
                 setError(error.message);
-            }finally{
+            } finally {
                 setIsLoading(false);
             }
         }
@@ -56,7 +57,7 @@ export default function EditApplication() {
             const updatedApplication = {
                 ...formValues,
                 salary: utils.convertToNumber(formValues.salary),
-                dateApplied: formValues.dateApplied === '' ? null : formValues.dateApplied,
+                dateApplied: formValues.dateApplied === '' || !showDateApplied ? null : formValues.dateApplied,
                 jobUrl: formValues.jobUrl === '' ? null : formValues.jobUrl,
                 notes: formValues.notes === '' ? null : formValues.notes
             }
@@ -68,6 +69,15 @@ export default function EditApplication() {
             setSubmitError(error.message);
         } finally {
             setIsSubmitting(false);
+        }
+    }
+
+    function onStatusChange(event) {
+        const value = event.target.value;
+        if (value !== 'Saved') {
+            setShowDateApplied(true);
+        } else {
+            setShowDateApplied(false);
         }
     }
 
@@ -87,13 +97,13 @@ export default function EditApplication() {
                 <label htmlFor="salary">Salary</label>
                 <input type="number" name="salary" id="salary" defaultValue={application.salary ?? ""} />
             </div>
-            <div>
+            {(showDateApplied || showDateApplied == null) && <div>
                 <label htmlFor="dateApplied">Date Applied</label>
                 <input type="date" name="dateApplied" id="dateApplied" defaultValue={application.dateApplied ?? ""} />
-            </div>
+            </div>}
             <div>
                 <label htmlFor="status">Status</label>
-                <select name="status" id="status" required defaultValue={application.status}>
+                <select name="status" id="status" required defaultValue={application.status} onChange={onStatusChange}>
                     <option value="" disabled>Select Status</option>
                     <option value="Applied">Applied</option>
                     <option value="Saved">Saved</option>
@@ -110,8 +120,7 @@ export default function EditApplication() {
                 <label htmlFor="notes">Notes</label>
                 <textarea name="notes" id="notes" placeholder="Notes" defaultValue={application.notes ?? ""}></textarea>
             </div>
-            <button type="submit" disabled={isSubmitting}>Save Application</button>
-
+            <button className="btn primary" type="submit" disabled={isSubmitting}>Save Application</button>
         </form>
     )
 }

@@ -33,6 +33,35 @@
    justify-content: space-between;
 }
 
+.btn{
+  color: white;
+  border-radius: 10px;
+  padding: 7px 10px;
+  border: none;
+  outline: none;
+  letter-spacing: .05rem;
+  font-weight: bold;
+  text-align: center;
+  font: var(--primaryFont);
+  cursor: pointer;
+}
+
+.btn-link{
+  text-decoration: none;
+}
+
+.btn.primary{
+  background-color: #25477b;
+}
+
+.btn.danger{
+  background-color: #b40000;
+}
+
+.btn.secondary{
+  background-color: #1a243b93;
+}
+
 
 
 
