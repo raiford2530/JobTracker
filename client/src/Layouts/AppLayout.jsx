@@ -14,7 +14,6 @@ export default function AppLayout() {
     async function loadApplications(){
       try{
         const loadedApplications = await api.getApplications();
-        console.log(loadApplications);
         setApplications(loadedApplications);
       }catch(error){
         console.log(error);
@@ -29,14 +28,9 @@ export default function AppLayout() {
   }, []);
 
   async function addApplication(application){
-    try{
       const newApplication = await api.createApplication(application);
       setApplications(prevApplications => [...prevApplications, newApplication]);
       return newApplication;
-    }catch(error){
-      setError(error.message);
-      throw error;
-    }
   }
 
   async function updateApplication(id, updatedApplication){

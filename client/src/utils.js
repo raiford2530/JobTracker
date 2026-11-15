@@ -1,6 +1,6 @@
 export default {
     convertToNumber: function(value) {
-        const numberValue = Number(value);
+        const numberValue = parseInt(value);
         return isNaN(numberValue) ? null : numberValue;
     },
     convertToDate: function(value) {

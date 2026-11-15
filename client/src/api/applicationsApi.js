@@ -4,7 +4,7 @@ export const api = {
         const response = await fetch("/api/applications");
 
         if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
+            throw new Error(`An unexpected error occurred. Status: ${response.status}`);
         }
 
         return response.json();
@@ -13,12 +13,12 @@ export const api = {
 
         const response = await fetch(`/api/applications/${id}`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
         if(response.status === 404){
             return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(`An unexepected error occurred. Status: ${response.status}`);
         }
 
         return response.json();
@@ -33,7 +33,7 @@ export const api = {
         });
 
         if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
+            await handleErrorResponse(response);
         }
 
         return response.json();
@@ -44,7 +44,7 @@ export const api = {
         });
 
         if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
+            handleErrorResponse(response);
         }
     },
     async updateApplication(id, request) {
@@ -57,9 +57,50 @@ export const api = {
         });
 
         if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status} `);
+            await handleErrorResponse(response);
         }
 
         return response.json();
     }
+}
+
+class ApiError extends Error {
+    constructor(message, status, validationErrors = null) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+        this.validationErrors = validationErrors;
+    }
+}
+
+async function handleErrorResponse(response) {
+    let problemDetails = null;
+
+    try {
+        problemDetails = await response.json();
+    } catch {
+        throw new Error("Response is not in JSON format.");
+    }
+
+    if (response.status === 400 && problemDetails?.errors) {
+        const validationErrors = {};
+
+        for (const [field, messages] of Object.entries(problemDetails.errors)) {
+            const frontendField =
+                field.charAt(0).toLowerCase() + field.slice(1);
+
+            validationErrors[frontendField] = messages[0];
+        }
+
+        throw new ApiError(
+            problemDetails.title ?? "Validation failed.",
+            response.status,
+            validationErrors
+        );
+    }
+
+    throw new ApiError(
+        problemDetails?.title ?? "An unexpected error occurred.",
+        response.status
+    );
 }

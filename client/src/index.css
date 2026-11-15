@@ -62,6 +62,13 @@
   background-color: #1a243b93;
 }
 
+.validation-error{
+  color: red;
+  font-size: .7rem;
+  display: block;
+  margin: -5px 0;
+}
+
 
 
 
