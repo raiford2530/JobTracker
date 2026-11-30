@@ -1,6 +1,6 @@
 export default {
     convertToNumber: function(value) {
-        const numberValue = parseInt(value);
+        const numberValue = parseFloat(value);
         return isNaN(numberValue) ? null : numberValue;
     },
     convertToDate: function(value) {
@@ -24,6 +24,10 @@ export default {
         return `${yyyy}-${mm}-${dd}`;
     },
     convertDateToAbbreviatedString: function(date){
+        if(date == null){
+            return null;
+        }
+
         const resultDate = this.convertToDate(date);
         const dateFormatter = new Intl.DateTimeFormat('en-us', {
         year: 'numeric',

@@ -4,7 +4,7 @@ export const api = {
         const response = await fetch("/api/applications");
 
         if (!response.ok) {
-            throw new Error(`An unexpected error occurred. Status: ${response.status}`);
+            await handleErrorResponse(response);
         }
 
         return response.json();
@@ -18,7 +18,7 @@ export const api = {
         }
 
         if (!response.ok) {
-            throw new Error(`An unexepected error occurred. Status: ${response.status}`);
+            await handleErrorResponse(response);
         }
 
         return response.json();
@@ -44,7 +44,7 @@ export const api = {
         });
 
         if (!response.ok) {
-            handleErrorResponse(response);
+            await handleErrorResponse(response);
         }
     },
     async updateApplication(id, request) {

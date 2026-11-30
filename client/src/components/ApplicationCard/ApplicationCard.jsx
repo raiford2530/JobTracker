@@ -2,42 +2,50 @@ import { useState } from 'react'
 import styles from './ApplicationCard.module.css';
 import Badge from '../Badge/Badge'
 import utils from '../../utils'
-import {Link} from 'react-router'
+import { Link } from 'react-router'
 
 export default function ApplicationCard({ application, onDelete }) {
-        const [deleteError, setDeleteError] = useState('');
+    const [deleteError, setDeleteError] = useState('');
 
-        const appliedStatus = application.status === 'Applied' ||
-            application.status === 'Interview' ||
-            application.status === 'Offer' ||
-            application.status === 'Rejected' && 
-            application.dateApplied ?
-            <p className={styles.subText}>Applied: {utils.convertDateToAbbreviatedString(application.dateApplied)}</p> :
-            <p className={styles.subText}>Not Yet Applied</p>;
+    let appliedStatus = '';
 
-        async function deleteApplication(id){
-            var confirm = window.confirm("Are you sure you want to delete?");
+    if ((application.status === 'Applied' ||
+        application.status === 'Interview' ||
+        application.status === 'Offer' ||
+        application.status === 'Rejected')) {
+        if (application.dateApplied) {
 
-            if(confirm){
-                try{
-                    setDeleteError('');
-                    await onDelete(id);
-                }catch(error){
-                    setDeleteError(error.message);
-                }
-                
-            }
+            appliedStatus = utils.convertDateToAbbreviatedString(application.dateApplied);
+        } else {
+            appliedStatus = 'Not Provided';
         }
-        
-        return (
+    } else {
+        appliedStatus = 'Not Yet Applied';
+    }
+
+    async function deleteApplication(id) {
+        var confirm = window.confirm("Are you sure you want to delete?");
+
+        if (confirm) {
+            try {
+                setDeleteError('');
+                await onDelete(id);
+            } catch (error) {
+                setDeleteError(error.message);
+            }
+
+        }
+    }
+
+    return (
         <div className={`flex ${styles.applicationCard}`}>
             <div className={`flex column ${styles.company}`}>
                 <p className={styles.companyHeader}>{application.company}</p>
                 <p className={styles.subText}>{application.position}</p>
-                {appliedStatus}
+                <p className={styles.subText}>Applied Date: {appliedStatus}</p>
             </div>
             <div className={styles.badge}>
-                <Badge status={application.status} className={styles.center}/>
+                <Badge status={application.status} className={styles.center} />
             </div>
             <div className={`flex ${styles.actionButtons}`}>
                 <Link to={`${application.id}`} className={`btn secondary btn-link ${styles.actionButton}`}>
@@ -52,5 +60,5 @@ export default function ApplicationCard({ application, onDelete }) {
             </div>
             {deleteError && <p>{deleteError}</p>}
         </div>
-        )
-    }
+    )
+}
