@@ -46,5 +46,32 @@ namespace JobTrack.Infrastructure.Repositories
             _context.JobApplications.Update(application);
             await _context.SaveChangesAsync(cancellationToken);
         }
+
+        public async Task<DashboardDto> GetDashboard (CancellationToken cancellationToken = default)
+        {
+            var statusCounts = await _context.JobApplications.GroupBy(a => a.Status)
+                .Select(g => new StatusCount{ Status = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+
+            var recentApplications = await _context.JobApplications.AsNoTracking()
+                .OrderByDescending(x => x.CreatedAt).Take(5).Select(x => new DashboardApplicationDto
+                {
+                    Id = x.Id,
+                    Company = x.Company,
+                    Position = x.Position,
+                    Status = x.Status,
+                    DateApplied = x.DateApplied
+                }).ToListAsync(cancellationToken);
+
+            var total = statusCounts.Sum(x => x.Count);
+
+            var dashboardData = new DashboardDto
+            {
+                TotalCount = total,
+                StatusCounts = statusCounts,
+                RecentApplications = recentApplications
+            };
+
+            return dashboardData;
+        }
     }
 }

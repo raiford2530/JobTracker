@@ -11,5 +11,6 @@ namespace JobTrack.Application.Interfaces
         Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default);
         Task UpdateAsync(JobApplication application, CancellationToken cancellationToken = default);
         Task DeleteAsync(JobApplication application, CancellationToken cancellationToken = default);
+        Task<DashboardDto> GetDashboard(CancellationToken cancellation = default);
     }
 }

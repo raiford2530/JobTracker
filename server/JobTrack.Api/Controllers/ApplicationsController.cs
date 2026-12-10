@@ -28,7 +28,7 @@ namespace JobTrack.Api.Controllers
         {
             var result = await _applicationService.CreateAsync(request, cancellationToken);
 
-            return CreatedAtAction(nameof(GetById), new { id = result.Id}, result);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
         [HttpGet("{id:int}")]

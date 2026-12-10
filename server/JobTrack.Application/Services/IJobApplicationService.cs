@@ -1,5 +1,4 @@
 ﻿using JobTrack.Application.Models;
-using JobTrack.Domain.Entities;
 
 namespace JobTrack.Application.Services
 {
