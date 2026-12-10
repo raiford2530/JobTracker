@@ -1,0 +1,117 @@
+.title{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    align-items: center;
+    gap: 12px;
+}
+
+.statusCards{
+    display: flex;
+    gap: 1%;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #dbe1ec;
+  border-radius: 14px;
+  margin-top: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.header a {
+  color: #4538d6;
+  font-weight: 600;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 14px 20px;
+  border-top: 1px solid #e5eaf2;
+  text-align: left;
+}
+
+.table th {
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.table td a {
+  color: #101a3c;
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  padding: 16px 20px;
+  color: #475569;
+}
+
+.company{
+    text-decoration: none;
+    font-weight: bolder;
+}
+
+.addApplicationButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: #4538d6;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.addApplicationButton:hover {
+  background-color: #392dc0;
+}
+
+.addApplicationButton:focus-visible {
+  outline: 3px solid #4538d6;
+  outline-offset: 3px;
+}
+
+.viewAllLink {
+  border-radius: 4px;
+  color: #4538d6;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.viewAllLink:hover {
+  color: #392dc0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.viewAllLink:focus-visible {
+  outline: 2px solid #4538d6;
+  outline-offset: 4px;
+}

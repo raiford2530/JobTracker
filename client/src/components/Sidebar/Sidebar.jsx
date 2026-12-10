@@ -11,6 +11,7 @@ export default function Sidebar() {
                 </div>
             </div>
             <nav>
+                <NavLink to="/">Dashboard</NavLink>
                 <NavLink to="/applications">Applications</NavLink>
                 <NavLink to="/applications/new">Add Application</NavLink>
             </nav>

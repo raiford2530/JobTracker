@@ -61,6 +61,15 @@ export const api = {
         }
 
         return response.json();
+    },
+    async getDashboard(){
+        const response = await fetch('/api/dashboard');
+
+        if(!response.ok){
+            await handleErrorResponse(response);
+        }
+
+        return response.json();
     }
 }
 

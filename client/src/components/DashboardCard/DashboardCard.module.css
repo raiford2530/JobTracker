@@ -1,0 +1,57 @@
+.dashboardCard{
+    border: 1px solid #d3d3d36a;
+    border-radius: 5%;
+    height: 130px;
+    width: calc(99% / 5);
+    background: #fff;
+    padding: 15px;
+}
+
+.status{
+    display: block;
+    font-weight: 600;
+    margin-bottom: .5rem;
+}
+
+.quantity{
+    display: inline-block;
+    font-size: 3rem;
+    font-weight: bold;
+    padding: 10px;
+}
+
+.iconContainer{
+    display: flex;
+    justify-content: space-between;
+    align-content: center;
+}
+
+.icon{
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.iconTotal{
+    background-color: #EDE9FE;
+}
+
+.iconSaved{
+    background-color: #E8ECF5;
+}
+
+.iconApplied{
+    background-color: #DBEAFE;
+}
+
+.iconInterview{
+    background-color: #EDE9FE;
+}
+
+.iconOffer{
+    background-color: #E4F6DF;
+}
+
+.iconRejected{
+    background-color: #FCE8E8;
+}
+

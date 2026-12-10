@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import AppLayout from './Layouts/AppLayout'
 import Home from './pages/Home/Home'
+import Dashboard from "./pages/Dashboard/Dashboard";
 import Applications from './pages/Applications/Applications'
 import NewApplication from './pages/NewApplication/NewApplication'
 import EditApplication from './pages/EditApplication/EditApplication'
@@ -14,7 +15,7 @@ export const router = createBrowserRouter([
         children: [
             {
                 path: "/",
-                Component: Home
+                Component: Dashboard
             },
             {
                 path: "applications",

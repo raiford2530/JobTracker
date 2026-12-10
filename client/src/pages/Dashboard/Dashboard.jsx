@@ -1,0 +1,97 @@
+import { useEffect, useState } from "react"
+import { api } from "../../api/applicationsApi"
+import styles from './Dashboard.module.css'
+import utils from '../../utils'
+import DashboardCard from "../../components/DashboardCard/DashboardCard"
+import { Link } from "react-router"
+import Badge from "../../components/Badge/Badge"
+import { Plus } from 'lucide-react'
+
+
+const statuses = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
+
+export default function Dashboard() {
+    const [dashboardData, setDashboardData] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadDashboardData() {
+
+            try {
+                setIsLoading(true);
+                const dashboard = await api.getDashboard();
+                setDashboardData(dashboard);
+
+            } catch (error) {
+
+            } finally {
+                setIsLoading(false);
+            }
+
+        }
+
+        loadDashboardData();
+    }, [])
+
+    if (isLoading) {
+        return <p>Loading...</p>;
+    }
+
+    return <div>
+        <div className={styles.title}>
+            <h1 className="page-title">Dashboard</h1>
+            <Link to="/applications/new" className={styles.addApplicationButton}>
+                <Plus size={20} />
+                Add Application
+             </Link>
+        </div>
+        <div className={styles.statusCards}>
+            <DashboardCard status="Total" count={dashboardData.totalCount} />
+            {statuses.map((s, i) => {
+                let currentStatus = dashboardData.statusCounts.find(x => x.status === s);
+                return <DashboardCard key={i} status={currentStatus ? currentStatus.status : s} count={currentStatus ? currentStatus.count : 0} />
+            })}
+        </div>
+        <section className={styles.card}>
+            <header className={styles.header}>
+                <h2 id="recent-applications">Recent Applications</h2>
+                <Link to="/applications" className={styles.viewAllLink}>View all applications</Link>
+            </header>
+
+            {dashboardData.recentApplications.length === 0 ? (
+                <p className={styles.empty}>No applications submitted yet.</p>
+            ) : (
+                <div className={styles.tableWrapper}>
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th scope="col">Company</th>
+                                <th scope="col">Position</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Date applied</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {dashboardData.recentApplications.map((application) => (
+                                <tr key={application.id}>
+                                    <td>
+                                        <Link to={`/applications/${application.id}`} className={styles.company}>
+                                            {application.company}
+                                        </Link>
+                                    </td>
+                                    <td>{application.position}</td>
+                                    <td>
+                                        <Badge status={application.status} />
+                                    </td>
+                                    <td>{application.dateApplied ? utils.convertDateToAbbreviatedString(application.dateApplied) : '-'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </section>
+
+
+    </div>
+}

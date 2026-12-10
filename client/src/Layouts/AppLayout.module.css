@@ -11,11 +11,11 @@ body {
 }
 
 main{
-    margin-left: 250px;
     display: flex;
     justify-content: center;
+    padding-top: 20px;
 }
 
 main > *{
-    width: 65%;
+    width: 70%;
 }
