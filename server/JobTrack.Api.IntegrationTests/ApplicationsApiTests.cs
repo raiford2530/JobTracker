@@ -12,6 +12,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.SqlServer.Server;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace JobTrack.Api.IntegrationTests
 {
@@ -19,19 +21,25 @@ namespace JobTrack.Api.IntegrationTests
     {
         private readonly TestingWebApplicationFactory _testingWebApplicationFactory;
         private readonly HttpClient _httpClient;
+        private readonly CancellationToken _cancellationToken;
+        private readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            Converters = { new JsonStringEnumConverter() }
+        };
 
         public ApplicationsApiTests(TestingWebApplicationFactory testingWebApplicationFactory)
         {
             _testingWebApplicationFactory = testingWebApplicationFactory;
             _httpClient = _testingWebApplicationFactory.CreateClient();
+            _cancellationToken = TestContext.Current.CancellationToken;
         }
 
-        public Task DisposeAsync()
+        public ValueTask DisposeAsync()
         {
-            return Task.CompletedTask;
+            return ValueTask.CompletedTask;
         }
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             await using var scope = _testingWebApplicationFactory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
@@ -52,18 +60,18 @@ namespace JobTrack.Api.IntegrationTests
                 Notes = "Some Notes"
             };
  
-            var response = await _httpClient.PostAsJsonAsync("/api/applications", createApplicationRequest);
+            var response = await _httpClient.PostAsJsonAsync("/api/applications", createApplicationRequest, _cancellationToken);
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-            var actualDto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
+            var actualDto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(_jsonOptions, _cancellationToken);
             Assert.NotNull(actualDto);
             Assert.True(actualDto.Id > 0);
             JobApplicationAssertions.AssertEqual(createApplicationRequest, actualDto);
 
-            var getResponse = await _httpClient.GetAsync($"/api/applications/{actualDto.Id}");
+            var getResponse = await _httpClient.GetAsync($"/api/applications/{actualDto.Id}", _cancellationToken);
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-            var savedApplication = await getResponse.Content.ReadFromJsonAsync<JobApplicationDto>();
+            var savedApplication = await getResponse.Content.ReadFromJsonAsync<JobApplicationDto>(_jsonOptions, _cancellationToken);
             Assert.NotNull(savedApplication);
 
             JobApplicationAssertions.AssertEqual(actualDto, savedApplication);           
@@ -73,7 +81,7 @@ namespace JobTrack.Api.IntegrationTests
         public async Task GetById_ShouldReturnNotFoundWhenApplicationDoesNotExist()
         {
             var nonExistentId = 999999999;
-            var getResponse = await _httpClient.GetAsync($"/api/applications/{nonExistentId}");
+            var getResponse = await _httpClient.GetAsync($"/api/applications/{nonExistentId}", _cancellationToken);
             Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
 
         }
@@ -103,13 +111,13 @@ namespace JobTrack.Api.IntegrationTests
                 }
             };
 
-            await context.JobApplications.AddRangeAsync(applications);
-            await context.SaveChangesAsync();
+            await context.JobApplications.AddRangeAsync(applications, _cancellationToken);
+            await context.SaveChangesAsync(_cancellationToken);
 
-            var response = await _httpClient.GetAsync("/api/applications");
+            var response = await _httpClient.GetAsync("/api/applications", _cancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>();
+            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>(_jsonOptions, _cancellationToken);
             Assert.NotNull(actualDtos);
 
             var expectedCount = 2;
@@ -125,10 +133,10 @@ namespace JobTrack.Api.IntegrationTests
         [Fact]
         public async Task GetAll_ShouldReturnEmptyListWhenNoApplicationsExist()
         {
-            var response = await _httpClient.GetAsync("/api/applications");
+            var response = await _httpClient.GetAsync("/api/applications", _cancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>();
+            var actualDtos = await response.Content.ReadFromJsonAsync<IReadOnlyList<JobApplicationDto>>(_jsonOptions, _cancellationToken);
 
             Assert.NotNull(actualDtos);
             Assert.Empty(actualDtos);
@@ -148,8 +156,8 @@ namespace JobTrack.Api.IntegrationTests
                 DateApplied = new DateOnly(2026, 11, 12)
             };
 
-            var entry = await context.JobApplications.AddAsync(application);
-            await context.SaveChangesAsync();
+            var entry = await context.JobApplications.AddAsync(application, _cancellationToken);
+            await context.SaveChangesAsync(_cancellationToken);
 
             var originalApplication = entry.Entity;
 
@@ -162,10 +170,10 @@ namespace JobTrack.Api.IntegrationTests
                 DateApplied = new DateOnly(2026, 11, 12)
             };
 
-            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{originalApplication.Id}", updateApplicationRequest);
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{originalApplication.Id}", updateApplicationRequest, _cancellationToken);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var actualDto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
+            var actualDto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(_jsonOptions, _cancellationToken);
 
             Assert.NotNull(actualDto);
             JobApplicationAssertions.AssertEqual(updateApplicationRequest, actualDto);
@@ -177,7 +185,7 @@ namespace JobTrack.Api.IntegrationTests
 
             var savedApplication = await verifyContext.JobApplications
                 .AsNoTracking()
-                .SingleAsync(x => x.Id == originalApplication.Id);
+                .SingleAsync(x => x.Id == originalApplication.Id, _cancellationToken);
 
             JobApplicationAssertions.AssertEqual(updateApplicationRequest, savedApplication);
         }
@@ -195,7 +203,7 @@ namespace JobTrack.Api.IntegrationTests
                 DateApplied = new DateOnly(2026, 11, 12)
             };
 
-            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{9999}", updateApplicationRequest);
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{9999}", updateApplicationRequest, _cancellationToken);
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -217,28 +225,28 @@ namespace JobTrack.Api.IntegrationTests
                     DateApplied = new DateOnly(2026, 11, 12)
                 };
 
-                await context.JobApplications.AddAsync(application);
-                await context.SaveChangesAsync();
+                await context.JobApplications.AddAsync(application, _cancellationToken);
+                await context.SaveChangesAsync(_cancellationToken);
 
                 applicationId = application.Id;
             }
             
 
-            var response = await _httpClient.DeleteAsync($"/api/applications/{applicationId}");
+            var response = await _httpClient.DeleteAsync($"/api/applications/{applicationId}", _cancellationToken);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
             await using var verifyScope = _testingWebApplicationFactory.Services.CreateAsyncScope();
             var verifyContext = verifyScope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
 
-            var deletedApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(x => x.Id == applicationId);
+            var deletedApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(x => x.Id == applicationId, _cancellationToken);
             Assert.Null(deletedApplication);
         }
 
         [Fact]
         public async Task Delete_ShouldReturnNotFoundWhenApplicationDoesNotExist()
         {
-            var response = await _httpClient.DeleteAsync($"/api/applications/{9999}");
+            var response = await _httpClient.DeleteAsync($"/api/applications/{9999}", _cancellationToken);
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 
@@ -253,9 +261,9 @@ namespace JobTrack.Api.IntegrationTests
                 Salary = 20000
             };
 
-            var response = await _httpClient.PostAsJsonAsync("/api/applications", application);
+            var response = await _httpClient.PostAsJsonAsync("/api/applications", application, _cancellationToken);
 
-            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(_cancellationToken);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.NotNull(problemDetail);
@@ -264,7 +272,7 @@ namespace JobTrack.Api.IntegrationTests
 
             await using var scope = _testingWebApplicationFactory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
-            Assert.False(await context.JobApplications.AnyAsync());
+            Assert.False(await context.JobApplications.AnyAsync(_cancellationToken));
         }
 
         [Fact]
@@ -299,9 +307,9 @@ namespace JobTrack.Api.IntegrationTests
                 Salary = 20000
             };
 
-            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{applicationId}", updateJobApplicationRequest);
+            var response = await _httpClient.PutAsJsonAsync($"/api/applications/{applicationId}", updateJobApplicationRequest, _cancellationToken);
 
-            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+            var problemDetail = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(_cancellationToken);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.NotNull(problemDetail);
@@ -311,10 +319,9 @@ namespace JobTrack.Api.IntegrationTests
             await using var verifyScope = _testingWebApplicationFactory.Services.CreateAsyncScope();
             var verifyContext = verifyScope.ServiceProvider.GetRequiredService<JobTrackDbContext>();
 
-            var actualApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(app => app.Id == applicationId);
+            var actualApplication = await verifyContext.JobApplications.SingleOrDefaultAsync(app => app.Id == applicationId, _cancellationToken);
             Assert.NotNull(actualApplication);
             JobApplicationAssertions.AssertEqual(application, actualApplication);
         }
-
     }
 }

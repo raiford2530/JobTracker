@@ -16,6 +16,7 @@ namespace JobTrack.Application.Tests
         private readonly Mock<IValidator<CreateJobApplicationRequest>> _createJobApplicationValidatorMock;
         private readonly Mock<IValidator<UpdateJobApplicationRequest>> _updateJobApplicationValidatorMock;
         private readonly JobApplicationService _service;
+        private readonly CancellationToken _cancellationToken;
 
         public JobApplicationServiceTests()
         {
@@ -24,7 +25,7 @@ namespace JobTrack.Application.Tests
             _updateJobApplicationValidatorMock = new Mock<IValidator<UpdateJobApplicationRequest>>();
             _service = new JobApplicationService(_repositoryMock.Object, 
                 _createJobApplicationValidatorMock.Object, _updateJobApplicationValidatorMock.Object);
-
+            _cancellationToken = TestContext.Current.CancellationToken;
    
             _createJobApplicationValidatorMock.Setup(x => x.ValidateAsync(It.IsAny<CreateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidationResult());
             _updateJobApplicationValidatorMock.Setup(x => x.ValidateAsync(It.IsAny<UpdateJobApplicationRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidationResult());
@@ -51,7 +52,7 @@ namespace JobTrack.Application.Tests
                     return application;
                 });
 
-            var result = await _service.CreateAsync(request);
+            var result = await _service.CreateAsync(request, _cancellationToken);
 
             Assert.Equal(10, result.Id);
             Assert.Equal("Microsoft", result.Company);
@@ -81,7 +82,7 @@ namespace JobTrack.Application.Tests
                     return application;
                 });
 
-            await _service.CreateAsync(request);
+            await _service.CreateAsync(request, _cancellationToken);
 
             _repositoryMock.Verify(x => x.AddAsync(
                 It.Is<JobApplication>(app =>
@@ -118,7 +119,7 @@ namespace JobTrack.Application.Tests
 
             var startDateTime = DateTimeOffset.UtcNow;
 
-            var result = await _service.CreateAsync(request);
+            var result = await _service.CreateAsync(request, _cancellationToken);
 
             var endDateTime = DateTimeOffset.UtcNow;
 
@@ -153,7 +154,7 @@ namespace JobTrack.Application.Tests
             _repositoryMock.Setup(repo => repo.GetByIdAsync(
             id, It.IsAny<CancellationToken>())).ReturnsAsync(jobApplication);
 
-            var result = await _service.GetByIdAsync(id);
+            var result = await _service.GetByIdAsync(id, _cancellationToken);
 
             Assert.NotNull(result);
             Assert.Equal(jobApplication.Id, result.Id);
@@ -176,7 +177,7 @@ namespace JobTrack.Application.Tests
             _repositoryMock.Setup(repo => repo.GetByIdAsync(
             id, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
 
-            var result = await _service.GetByIdAsync(id);
+            var result = await _service.GetByIdAsync(id, _cancellationToken);
 
             Assert.Null(result);
         }
@@ -222,7 +223,7 @@ namespace JobTrack.Application.Tests
 
             _repositoryMock.Setup(repo => repo.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(applications);
 
-            var result = await _service.GetAllAsync();
+            var result = await _service.GetAllAsync(_cancellationToken);
 
             Assert.NotNull(result);
             Assert.Equal(expectedCount, result.Count);
@@ -238,7 +239,7 @@ namespace JobTrack.Application.Tests
 
             _repositoryMock.Setup(repo => repo.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(emptyList);
 
-            var result = await _service.GetAllAsync();
+            var result = await _service.GetAllAsync(_cancellationToken);
 
             Assert.Empty(result);
         }
@@ -285,7 +286,7 @@ namespace JobTrack.Application.Tests
 
             var startTime = DateTimeOffset.UtcNow;
 
-            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
+            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest, _cancellationToken);
 
             var endTime = DateTimeOffset.UtcNow;
 
@@ -319,7 +320,7 @@ namespace JobTrack.Application.Tests
 
             _repositoryMock.Setup(repo => repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync((JobApplication?)null);
 
-            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest);
+            var actualUpdatedApplication = await _service.UpdateAsync(1, updateRequest, _cancellationToken);
 
             Assert.Null(actualUpdatedApplication);
 
