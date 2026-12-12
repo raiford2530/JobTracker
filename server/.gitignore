@@ -1,3 +1,14 @@
 .vs/
 bin/
 obj/
+# Azure publishing profiles
+*.pubxml
+*.pubxml.user
+*.azurePubxml
+*.publishsettings
+**/PublishProfiles/
+# Visual Studio user-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
