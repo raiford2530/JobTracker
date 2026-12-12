@@ -19,7 +19,7 @@ namespace JobTrack.Api
 
             // Add services to the container.
             builder.Services.AddDbContext<JobTrackDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("TestConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
             builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
