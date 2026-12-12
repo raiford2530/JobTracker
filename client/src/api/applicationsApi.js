@@ -1,7 +1,9 @@
+const apiUrl = import.meta.env.VITE_API_URL
+
 export const api = {
     async getApplications() {
 
-        const response = await fetch("/api/applications");
+        const response = await fetch(`${apiUrl}/applications`);
 
         if (!response.ok) {
             await handleErrorResponse(response);
@@ -11,7 +13,7 @@ export const api = {
     },
     async getApplicationById(id) {
 
-        const response = await fetch(`/api/applications/${id}`);
+        const response = await fetch(`${apiUrl}/applications/${id}`);
 
         if(response.status === 404){
             return null;
@@ -24,7 +26,7 @@ export const api = {
         return response.json();
     },
     async createApplication(application) {
-        const response = await fetch("/api/applications", {
+        const response = await fetch(`${apiUrl}/applications`, {
             method: 'POST',
             headers: {
                 "Content-Type": "application/json"
@@ -39,7 +41,7 @@ export const api = {
         return response.json();
     },
     async deleteApplication(id) {
-        const response = await fetch(`/api/applications/${id}`, {
+        const response = await fetch(`${apiUrl}/applications/${id}`, {
             method: 'DELETE'
         });
 
@@ -48,7 +50,7 @@ export const api = {
         }
     },
     async updateApplication(id, request) {
-        const response = await fetch(`/api/applications/${id}`, {
+        const response = await fetch(`${apiUrl}/applications/${id}`, {
             method: 'PUT',
             headers: {
                 "Content-Type": 'application/json'
@@ -63,7 +65,7 @@ export const api = {
         return response.json();
     },
     async getDashboard(){
-        const response = await fetch('/api/dashboard');
+        const response = await fetch(`${apiUrl}/dashboard`);
 
         if(!response.ok){
             await handleErrorResponse(response);
