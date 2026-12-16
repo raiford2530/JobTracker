@@ -18,13 +18,17 @@ namespace JobTrack.Api.IntegrationTests
                     service.ServiceType == typeof(IDbContextOptionsConfiguration<JobTrackDbContext>)
                 );
 
-                if(dbContextServiceDescriptor != null)
+                if (dbContextServiceDescriptor != null)
                 {
                     services.Remove(dbContextServiceDescriptor);
                 }
 
+                var connectionString =
+                    Environment.GetEnvironmentVariable("JOBTRACK_TEST_CONNECTION_STRING")
+                    ?? @"Server=.\SQLEXPRESS;Database=JobTrackDbTest;Trusted_Connection=True;TrustServerCertificate=True;";
+
                 services.AddDbContext<JobTrackDbContext>(options =>
-                    options.UseSqlServer("Server=.\\SQLEXPRESS;Database=JobTrackDbTest;Trusted_Connection=True;TrustServerCertificate=True;")
+                    options.UseSqlServer(connectionString)
                 );
             });
         }
