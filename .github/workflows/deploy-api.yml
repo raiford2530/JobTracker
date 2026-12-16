@@ -37,7 +37,16 @@ jobs:
       - name: Build solution
         run: dotnet build JobTrack.sln --configuration Release --no-restore
 
+      - name: Start SQL Server LocalDB
+        shell: pwsh
+        run: |
+         sqllocaldb create JobTrackCI
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+         sqllocaldb start JobTrackCI
+
       - name: Run automated tests
+        env:
+          JOBTRACK_TEST_CONNECTION_STRING: 'Server=(localdb)\JobTrackCI;Database=JobTrackDbTest;Trusted_Connection=True;TrustServerCertificate=True;'
         run: dotnet test --solution JobTrack.sln --configuration Release --no-build
 
       - name: Publish API
