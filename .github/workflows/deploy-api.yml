@@ -38,7 +38,7 @@ jobs:
         run: dotnet build JobTrack.sln --configuration Release --no-restore
 
       - name: Run automated tests
-        run: dotnet test JobTrack.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test --solution JobTrack.sln --configuration Release --no-build
 
       - name: Publish API
         if: github.event_name == 'push'
