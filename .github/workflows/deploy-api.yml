@@ -18,6 +18,9 @@ jobs:
     name: Build and Test Backend
     runs-on: windows-latest
 
+    outputs:
+      deployment_needed: ${{ steps.changes.outputs.changed }}
+
     defaults:
       run:
         working-directory: ./server
@@ -25,6 +28,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect backend changes
+        id: changes
+        if: github.event_name == 'push'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if git diff --quiet "$BEFORE" "$AFTER" -- server/ .github/workflows/deploy-api.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -50,11 +70,11 @@ jobs:
         run: dotnet test --solution JobTrack.sln --configuration Release --no-build
 
       - name: Publish API
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.changes.outputs.changed == 'true'
         run: dotnet publish JobTrack.Api/JobTrack.Api.csproj --configuration Release --no-build --output ./publish
 
       - name: Upload published API
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.changes.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: jobtrack-api
@@ -63,7 +83,7 @@ jobs:
   deploy:
     name: Deploy API to Azure
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.deployment_needed == 'true'
     runs-on: ubuntu-latest
 
     environment: production

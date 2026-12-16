@@ -18,6 +18,9 @@ jobs:
     name: Build React Application
     runs-on: ubuntu-latest
 
+    outputs:
+      deployment_needed: ${{ steps.changes.outputs.changed }}
+
     defaults:
       run:
         working-directory: ./client
@@ -25,6 +28,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect frontend changes
+        id: changes
+        if: github.event_name == 'push'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if git diff --quiet "$BEFORE" "$AFTER" -- client/ .github/workflows/azure-static-web-apps-delightful-beach-05b85d510.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -38,7 +58,7 @@ jobs:
         run: npm run build
 
       - name: Upload production build
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.changes.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: jobtrack-client
@@ -47,7 +67,7 @@ jobs:
   deploy:
     name: Deploy React to Azure
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.deployment_needed == 'true'
     runs-on: ubuntu-latest
 
     environment: production
