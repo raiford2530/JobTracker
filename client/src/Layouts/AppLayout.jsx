@@ -63,7 +63,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className={styles.appLayout}>
+    <div className={styles.grid}>
       <Sidebar />
       <main>
         <Outlet context={appContext} />
