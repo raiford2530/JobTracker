@@ -10,7 +10,7 @@ export default function DashboardCard({status, count}){
 
     if(status === 'Total'){
         icon = <Layers size={iconSize} color='#7C3AED' />
-        iconStyle= styles.iconSaved;
+        iconStyle= styles.iconTotal;
     }
     else if(status === 'Saved'){
         icon = <Bookmark size={iconSize} color='#515D80' />

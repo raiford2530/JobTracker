@@ -6,16 +6,25 @@ body {
     color: #111827;
 }
 
-.appLayout {
-    min-height: 100vh;
+.grid{
+  display: grid;
+  width: 100%;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 main{
-    display: flex;
-    justify-content: center;
-    padding-top: 20px;
+  padding: 15px 15px;
 }
 
-main > *{
-    width: 70%;
+@media (min-width: 768px){
+  .grid{
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px){
+  .grid{
+    grid-template-columns: 250px minmax(0, 1fr) 250px;
+  }
 }

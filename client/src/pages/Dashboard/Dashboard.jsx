@@ -38,14 +38,14 @@ export default function Dashboard() {
     }
 
     return <div>
-        <div className={styles.title}>
-            <h1 className="page-title">Dashboard</h1>
+        <div className={styles.pageHeader}>
+            <h2 className="page-title">Dashboard</h2>
             <Link to="/applications/new" className={styles.addApplicationButton}>
                 <Plus size={20} />
-                Add Application
+                Add <span>Application</span>
              </Link>
         </div>
-        <div className={styles.statusCards}>
+        <div className={styles.dashboardGrid}>
             <DashboardCard status="Total" count={dashboardData.totalCount} />
             {statuses.map((s, i) => {
                 let currentStatus = dashboardData.statusCounts.find(x => x.status === s);
