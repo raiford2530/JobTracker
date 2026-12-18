@@ -1,38 +1,69 @@
 .applicationCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  padding: 16px;
+  padding: 12px;
   background-color: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  align-items: center;
 }
 
-.applicationCard div{
-  flex: 1;
-}
-
-.company{
-  gap: 3px;
-}
-
-.companyHeader{
-  font-size: 1.5rem;
+.companyHeader {
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
-.subText{
+.company {
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.subText {
   color: #727272
 }
 
-.badge{
+.badge {
   text-align: center;
+  align-self: start;
 }
 
-.actionButtons{
-  justify-content: center;
+.actionButtons {
+  border-top: 1px solid rgba(188, 188, 188, 0.549);
+  padding-top: 10px;
   gap: 10px;
+  grid-column: 1 / span 2;
 }
 
-.actionButtons .actionButton{
+.actionButtons .actionButton {
   flex: 1;
+  min-height: 44px;
+}
+
+.linkButton {
+  padding: 5px;
+}
+
+@media (min-width: 1280px) {
+  .applicationCard {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .badge{
+    align-self: center;
+  }
+
+  .actionButtons {
+    border-top: none;
+    padding-top: 0;
+    grid-column: auto;
+    align-items: center;
+    justify-content: end;
+  }
+
+  .actionButton{
+    max-width: 100px;
+  }
 }
