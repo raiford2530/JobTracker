@@ -2,59 +2,60 @@ import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
+import { Plus } from 'lucide-react'
 
-function sortApplications(applications, sortBy){
+function sortApplications(applications, sortBy) {
   const sortedApplications = [...applications];
 
-  switch(sortBy){
-    case 'newest': 
-      return sortedApplications.sort((a,b) =>{
-        if(a.dateApplied == null && b.dateApplied == null ||
-          a.dateApplied == b.dateApplied){
-              return 0;
+  switch (sortBy) {
+    case 'newest':
+      return sortedApplications.sort((a, b) => {
+        if (a.dateApplied == null && b.dateApplied == null ||
+          a.dateApplied == b.dateApplied) {
+          return 0;
         }
-        if(a.dateApplied == null) return 1;
-        if(b.dateApplied == null) return -1;
+        if (a.dateApplied == null) return 1;
+        if (b.dateApplied == null) return -1;
 
         return a.dateApplied < b.dateApplied ? 1 : -1
       });
-    case 'oldest': 
-      return sortedApplications.sort((a,b) =>{
-        if(a.dateApplied == null && b.dateApplied == null ||
-          a.dateApplied == b.dateApplied){
-              return 0;
+    case 'oldest':
+      return sortedApplications.sort((a, b) => {
+        if (a.dateApplied == null && b.dateApplied == null ||
+          a.dateApplied == b.dateApplied) {
+          return 0;
         }
-        if(a.dateApplied == null) return 1;
-        if(b.dateApplied == null) return -1;
+        if (a.dateApplied == null) return 1;
+        if (b.dateApplied == null) return -1;
 
         return a.dateApplied > b.dateApplied ? 1 : -1
       });
-    case 'companyAsc': 
-      return sortedApplications.sort((a,b) => a.company.localeCompare(b.company));
-    case 'companyDesc': 
-      return sortedApplications.sort((a,b) => b.company.localeCompare(a.company));
-    case 'salaryAsc': 
-      return sortedApplications.sort((a,b) => {
-        if(a.salary == null && b.salary == null ||
-            a.salary == b.salary){
-              return 0;
+    case 'companyAsc':
+      return sortedApplications.sort((a, b) => a.company.localeCompare(b.company));
+    case 'companyDesc':
+      return sortedApplications.sort((a, b) => b.company.localeCompare(a.company));
+    case 'salaryAsc':
+      return sortedApplications.sort((a, b) => {
+        if (a.salary == null && b.salary == null ||
+          a.salary == b.salary) {
+          return 0;
         }
-        if(a.salary == null) return 1;
-        if(b.salary == null) return -1;
+        if (a.salary == null) return 1;
+        if (b.salary == null) return -1;
 
         return a.salary - b.salary;
       });
-    case 'salaryDesc': 
-      return sortedApplications.sort((a,b) => {
-        if(a.salary == null && b.salary == null ||
-            a.salary == b.salary){
-              return 0;
+    case 'salaryDesc':
+      return sortedApplications.sort((a, b) => {
+        if (a.salary == null && b.salary == null ||
+          a.salary == b.salary) {
+          return 0;
         }
-        if(a.salary == null) return 1;
-        if(b.salary == null) return -1;
+        if (a.salary == null) return 1;
+        if (b.salary == null) return -1;
 
         return b.salary - a.salary;
-    });
+      });
     default:
       return sortedApplications;
   }
@@ -66,28 +67,28 @@ export default function Applications() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
 
-  if(loading){
+  if (loading) {
     return <p>Loading applications...</p>
   }
 
-  if(error){
+  if (error) {
     return <div>
       <h2>Error</h2>
       <p>{error}</p>
     </div>
   }
 
-  function handleSearchChange(event){
+  function handleSearchChange(event) {
     const value = event.target.value;
     setSearchTerm(value);
   }
 
-  function handleStatusFilterChange(event){
+  function handleStatusFilterChange(event) {
     const value = event.target.value;
     setStatusFilter(value);
   }
 
-  function handleSortChange(event){
+  function handleSortChange(event) {
     const value = event.target.value;
     setSortBy(value);
   }
@@ -95,11 +96,11 @@ export default function Applications() {
   const search = searchTerm.trim().toLowerCase();
 
   const filteredApplications = applications.filter(application => {
-    const matchesSearch = application.company.toLowerCase().includes(search) || 
+    const matchesSearch = application.company.toLowerCase().includes(search) ||
       application.position.toLowerCase().includes(search);
 
     const matchesFilter = statusFilter === 'All' || application.status === statusFilter;
-      
+
     return matchesSearch && matchesFilter;
   });
 
@@ -107,10 +108,18 @@ export default function Applications() {
 
   return (
     <div>
-      <div className={`flex ${styles.filterSearch}`}>
-        <input type="search" onChange={handleSearchChange} className={styles.searchBar}
-        placeholder='Search company or position' value={searchTerm}/> 
-        <select className={styles.filter} onChange={handleStatusFilterChange} value={statusFilter}>
+
+
+      <header className={styles.applicationsHeader}>
+        <h2>Applications</h2>
+        <Link to="new">
+          <Plus size={20} />
+        </Link>
+      </header>
+      <div className={styles.filterSearch}>
+        <input type="search" onChange={handleSearchChange} className={`${styles.control} ${styles.searchBar}`}
+          placeholder='Search company or position' value={searchTerm} />
+        <select className={styles.control} onChange={handleStatusFilterChange} value={statusFilter}>
           <option value="All">All Statuses</option>
           <option value="Saved">Saved</option>
           <option value="Applied">Applied</option>
@@ -118,7 +127,7 @@ export default function Applications() {
           <option value="Offer">Offer</option>
           <option value="Rejected">Rejected</option>
         </select>
-        <select className={styles.filter} onChange={handleSortChange} value={sortBy}>
+        <select className={styles.control} onChange={handleSortChange} value={sortBy}>
           <option value="newest">Newest Applied</option>
           <option value="oldest">Oldest Applied</option>
           <option value="companyAsc">Company A-Z</option>
@@ -128,26 +137,17 @@ export default function Applications() {
         </select>
       </div>
 
-      <div className={styles.applicationsHeader}>
-        <h1>Applications</h1>
-      </div>
-
       <div className={styles.applicationCardsContainer}>
-        { applications.length === 0 && <p>No applications yet</p>}
-        { (applications.length > 0 && sortedApplications.length > 0) &&
+        {applications.length === 0 && <p>No applications yet</p>}
+        {(applications.length > 0 && sortedApplications.length > 0) &&
 
           sortedApplications.map((application) => (
-            <ApplicationCard 
-              key={application.id} 
+            <ApplicationCard
+              key={application.id}
               application={application}
               onDelete={deleteApplication} />
           ))}
-          {(applications.length > 0 && sortedApplications.length === 0) && <p>No applications were found based on the search and filter criteria.</p>}    
-        <div>
-          <Link to="/applications/new" className={styles.addApplicationButton}>
-            Add Application
-          </Link>
-        </div>
+        {(applications.length > 0 && sortedApplications.length === 0) && <p>No applications were found based on the search and filter criteria.</p>}
       </div>
     </div>
   )

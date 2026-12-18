@@ -38,7 +38,7 @@ export default function ApplicationCard({ application, onDelete }) {
     }
 
     return (
-        <div className={`flex ${styles.applicationCard}`}>
+        <div className={styles.applicationCard}>
             <div className={`flex column ${styles.company}`}>
                 <p className={styles.companyHeader}>{application.company}</p>
                 <p className={styles.subText}>{application.position}</p>
@@ -54,7 +54,7 @@ export default function ApplicationCard({ application, onDelete }) {
                 <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`}>
                     Edit
                 </Link>
-                <button className={`btn danger ${styles.actionButton}`} onClick={() => deleteApplication(application.id)}>
+                <button type="button" className={`btn danger ${styles.actionButton}`} onClick={() => deleteApplication(application.id)}>
                     Delete
                 </button>
             </div>
