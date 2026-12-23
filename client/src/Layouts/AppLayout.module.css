@@ -11,6 +11,7 @@ body {
   width: 100%;
   min-height: 100vh;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
 }
 
 main{
@@ -20,6 +21,7 @@ main{
 @media (min-width: 768px){
   .grid{
     grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: 1fr;
   }
 }
 

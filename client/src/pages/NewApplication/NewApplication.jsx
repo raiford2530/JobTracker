@@ -1,7 +1,7 @@
-import { useNavigate, useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext, useLocation } from 'react-router'
 import ApplicationForm from '../../components/ApplicationForm/ApplicationForm';
 
-export default function NeApplication() {
+export default function NewApplication() {
     const { addApplication } = useOutletContext();
     const navigate = useNavigate();
 
@@ -12,6 +12,8 @@ export default function NeApplication() {
         navigate('/applications');
     }
 
+    const location = useLocation();
+    const previousPath = location.state?.from || '/';
     const newApplication = {
         company: '',
         position: '',
@@ -22,5 +24,5 @@ export default function NeApplication() {
         notes: null
     }
 
-    return <ApplicationForm onSubmit={handleSubmit} title='New Application' submitText="Add Application" application={newApplication} />
+    return <ApplicationForm onSubmit={handleSubmit} prevLocation={previousPath} title='New Application' submitText="Add Application" application={newApplication} />
 }

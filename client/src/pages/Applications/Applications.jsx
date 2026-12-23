@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router'
 import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 import { Plus } from 'lucide-react'
+import { useLocation } from 'react-router'
 
 function sortApplications(applications, sortBy) {
   const sortedApplications = [...applications];
@@ -66,6 +67,7 @@ export default function Applications() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
+  const location = useLocation();
 
   if (loading) {
     return <p>Loading applications...</p>
@@ -108,11 +110,9 @@ export default function Applications() {
 
   return (
     <div>
-
-
       <header className={styles.applicationsHeader}>
         <h2>Applications</h2>
-        <Link to="new">
+        <Link to="new" state={{from: location.pathname}}>
           <Plus size={20} />
         </Link>
       </header>
@@ -136,7 +136,6 @@ export default function Applications() {
           <option value="salaryAsc">Salary Low-High</option>
         </select>
       </div>
-
       <div className={styles.applicationCardsContainer}>
         {applications.length === 0 && <p>No applications yet</p>}
         {(applications.length > 0 && sortedApplications.length > 0) &&
@@ -145,7 +144,8 @@ export default function Applications() {
             <ApplicationCard
               key={application.id}
               application={application}
-              onDelete={deleteApplication} />
+              onDelete={deleteApplication}
+              currentLocation = {location} />
           ))}
         {(applications.length > 0 && sortedApplications.length === 0) && <p>No applications were found based on the search and filter criteria.</p>}
       </div>

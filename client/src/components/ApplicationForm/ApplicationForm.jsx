@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { validateApplication } from '../../validator';
 import utils from '../../utils.js'
+import styles from './ApplicationForm.module.css'
+import { Link } from 'react-router'
 
-export default function ApplicationForm({ application, title, submitText, onSubmit }) {
+export default function ApplicationForm({ application, title, submitText, onSubmit, prevLocation }) {
 
     const [validationErrors, setValidationErrors] = useState({});
     const [showDateApplied, setShowDateApplied] = useState(application.status && application.status != 'Saved');
@@ -51,9 +53,9 @@ export default function ApplicationForm({ application, title, submitText, onSubm
             setIsSubmitting(true);
             await onSubmit(formApplication);
         } catch (error) {
-            if(error.validationErrors){
+            if (error.validationErrors) {
                 setValidationErrors(error.validationErrors);
-            }else{
+            } else {
                 setSubmitError(error.message);
             }
 
@@ -71,52 +73,106 @@ export default function ApplicationForm({ application, title, submitText, onSubm
     }
 
     return (
-        <div>
-            {submitError && <p>{submitError}</p>}
-            <form onSubmit={handleSubmit} noValidate>
+        <div className={styles.formContainer}>
+            {submitError && <p className={styles.submitError}>{submitError}</p>}
+            <form onSubmit={handleSubmit} noValidate className={styles.form}>
                 <h2>{title}</h2>
-                <div>
-                    <label htmlFor="company">Company</label>
-                    <input type="text" name="company" id="company" onChange={clearValidationError} defaultValue={application.company} />
-                    {validationErrors.company && <span className="validation-error">{validationErrors.company}</span>}
+                <div className={styles.formGrid}>
+                    <div className={`${styles.formGroup}`}>
+                        <label htmlFor="company">Company</label>
+                        <input
+                            type="text"
+                            name="company" 
+                            id="company" 
+                            onChange={clearValidationError} 
+                            defaultValue={application.company} 
+                            className={`${styles.control} ${validationErrors.company ? styles.invalidControl : ''}`} />
+                        {validationErrors.company && <span className={styles.validationError}>{validationErrors.company}</span>}
+                    </div>
+                    <div className={`${styles.formGroup}`}>
+                        <label htmlFor="position">Position</label>
+                        <input 
+                            type="text" 
+                            name="position" 
+                            id="position" 
+                            required 
+                            onChange={clearValidationError} 
+                            defaultValue={application.position} 
+                            className={`${styles.control} ${validationErrors.position ? styles.invalidControl : ''}`} 
+                        />
+                        {validationErrors.position && <span className={styles.validationError}>{validationErrors.position}</span>}
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label htmlFor="salary">Salary</label>
+                        <input 
+                            type="number" 
+                            name="salary" 
+                            id="salary" 
+                            onChange={clearValidationError} 
+                            defaultValue={application.salary ?? ''} 
+                            className={`${styles.control} ${validationErrors.salary ? styles.invalidControl : ''}`} 
+                        />
+                        {validationErrors.salary && <span className={styles.validationError}>{validationErrors.salary}</span>}
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label htmlFor="status">Status</label>
+                        <select 
+                            name="status" 
+                            id="status" 
+                            required 
+                            onChange={onStatusChange} 
+                            defaultValue={application.status} 
+                            className={`${styles.control} ${validationErrors.status ? styles.invalidControl : ''}`}
+                        >
+                            <option value="" disabled>Select Status</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Saved">Saved</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                        {validationErrors.status && <span className={styles.validationError}>{validationErrors.status}</span>}
+                    </div>
+                    {showDateApplied && <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                        <label htmlFor="dateApplied">Date Applied</label>
+                        <input 
+                            type="date" 
+                            name="dateApplied" 
+                            id="dateApplied" 
+                            defaultValue={application.dateApplied ?? ''} 
+                            className={styles.control} 
+                        />
+                    </div>}
+                    <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                        <label htmlFor="jobUrl">Job URL</label>
+                        <input 
+                            type="url" 
+                            name="jobUrl" 
+                            id="jobUrl" 
+                            onChange={clearValidationError} 
+                            defaultValue={application.jobUrl ?? ''} 
+                            className={`${styles.control} ${validationErrors.jobUrl ? styles.invalidControl : ''}`} 
+                        />
+                        {validationErrors.jobUrl && <span className={styles.validationError}>{validationErrors.jobUrl}</span>}
+                    </div>
+                    <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                        <label htmlFor="notes">Notes</label>
+                        <textarea 
+                            name="notes" 
+                            id="notes" 
+                            placeholder="Notes" 
+                            onChange={clearValidationError} 
+                            defaultValue={application.notes ?? ''} 
+                            className={`${styles.control} ${validationErrors.notes ? styles.invalidControl : ''}`}>
+                        </textarea>
+                        {validationErrors.notes && <span className={styles.validationError}>{validationErrors.notes}</span>}
+                    </div>
                 </div>
-                <div>
-                    <label htmlFor="position">Position</label>
-                    <input type="text" name="position" id="position" required onChange={clearValidationError} defaultValue={application.position} />
-                    {validationErrors.position && <span className="validation-error">{validationErrors.position}</span>}
+
+                <div className={styles.formButtons}>
+                    <Link to={prevLocation} className="btn secondary" type="button" >Cancel</Link>
+                    <button className="btn primary" type="submit" disabled={isSubmitting}>{submitText}</button>
                 </div>
-                <div>
-                    <label htmlFor="salary">Salary</label>
-                    <input type="number" name="salary" id="salary" onChange={clearValidationError} defaultValue={application.salary ?? ''} />
-                    {validationErrors.salary && <span className="validation-error">{validationErrors.salary}</span>}
-                </div>
-                {showDateApplied && <div>
-                    <label htmlFor="dateApplied">Date Applied</label>
-                    <input type="date" name="dateApplied" id="dateApplied" defaultValue={application.dateApplied ?? ''} />
-                </div>}
-                <div>
-                    <label htmlFor="status">Status</label>
-                    <select name="status" id="status" required onChange={onStatusChange} defaultValue={application.status}>
-                        <option value="" disabled>Select Status</option>
-                        <option value="Applied">Applied</option>
-                        <option value="Saved">Saved</option>
-                        <option value="Interview">Interview</option>
-                        <option value="Offer">Offer</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
-                    {validationErrors.status && <span className="validation-error">{validationErrors.status}</span>}
-                </div>
-                <div>
-                    <label htmlFor="jobUrl">Job URL</label>
-                    <input type="url" name="jobUrl" id="jobUrl" onChange={clearValidationError} defaultValue={application.jobUrl ?? ''} />
-                    {validationErrors.jobUrl && <span className="validation-error">{validationErrors.jobUrl}</span>}
-                </div>
-                <div>
-                    <label htmlFor="notes">Notes</label>
-                    <textarea name="notes" id="notes" placeholder="Notes" onChange={clearValidationError} defaultValue={application.notes ?? ''}></textarea>
-                    {validationErrors.notes && <span className="validation-error">{validationErrors.notes}</span>}
-                </div>
-                <button type="submit" disabled={isSubmitting}>{submitText}</button>
             </form>
         </div>
     )
