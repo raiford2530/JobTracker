@@ -4,6 +4,8 @@ import ApplicationCard from '../../components/ApplicationCard/ApplicationCard'
 import styles from './Applications.module.css'
 import { Plus } from 'lucide-react'
 import { useLocation } from 'react-router'
+import ErrorState from '../../components/ErrorState/ErrorState'
+import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner'
 
 function sortApplications(applications, sortBy) {
   const sortedApplications = [...applications];
@@ -70,14 +72,20 @@ export default function Applications() {
   const location = useLocation();
 
   if (loading) {
-    return <p>Loading applications...</p>
+    return (
+      <LoadingSpinner
+        size={64}
+      />
+    )
   }
 
   if (error) {
-    return <div>
-      <h2>Error</h2>
-      <p>{error}</p>
-    </div>
+    return (
+      <ErrorState
+        title="Unable to load applications."
+        message={error}
+        onRetry={() => {}}/>
+    )
   }
 
   function handleSearchChange(event) {

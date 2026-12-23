@@ -1,0 +1,37 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 300px;
+    padding: 24px;
+    text-align: center;
+}
+
+.iconContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #172033;
+    margin: 0;
+}
+
+.message {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.5;
+    max-width: 400px;
+    overflow-wrap: anywhere;
+    margin: 0;
+}

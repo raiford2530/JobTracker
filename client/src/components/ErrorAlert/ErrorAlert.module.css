@@ -1,0 +1,57 @@
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.icon {
+    color: #dc2626;
+    flex-shrink: 0;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.title {
+    color: #991b1b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.message {
+    color: #b91c1c;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.dismissButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #b91c1c;
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.dismissButton:hover {
+    background-color: #fee2e2;
+}
+
+.dismissButton:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}
