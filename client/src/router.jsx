@@ -6,7 +6,6 @@ import Applications from './pages/Applications/Applications'
 import NewApplication from './pages/NewApplication/NewApplication'
 import EditApplication from './pages/EditApplication/EditApplication'
 import NotFound from './pages/Errors/NotFound'
-import ApplicationDetails from './pages/ApplicationDetails/ApplicationDetails'
 
 export const router = createBrowserRouter([
     {
@@ -27,10 +26,6 @@ export const router = createBrowserRouter([
                     {
                         path: "new",
                         Component: NewApplication
-                    },
-                    {
-                        path: ":applicationId",
-                        Component: ApplicationDetails
                     },
                     {
                         path: ":applicationId/edit",

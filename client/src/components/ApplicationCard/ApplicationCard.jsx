@@ -48,9 +48,6 @@ export default function ApplicationCard({ application, onDelete, currentLocation
                 <Badge status={application.status} className={styles.center} />
             </div>
             <div className={`flex ${styles.actionButtons}`}>
-                <Link to={`${application.id}`} className={`btn secondary btn-link ${styles.actionButton}`}>
-                    Details
-                </Link>
                 <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`} state={{from: currentLocation.pathname}}>
                     Edit
                 </Link>
