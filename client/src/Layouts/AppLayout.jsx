@@ -17,7 +17,7 @@ export default function AppLayout() {
         setApplications(loadedApplications);
       }catch(error){
         console.log(error);
-        setError(error.message);
+        setError(error.message || 'Something went wrong.');
       }finally{
         setLoading(false);
       }

@@ -3,6 +3,7 @@ import { validateApplication } from '../../validator';
 import utils from '../../utils.js'
 import styles from './ApplicationForm.module.css'
 import { Link } from 'react-router'
+import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx";
 
 export default function ApplicationForm({ application, title, submitText, onSubmit, prevLocation }) {
 
@@ -74,7 +75,11 @@ export default function ApplicationForm({ application, title, submitText, onSubm
 
     return (
         <div className={styles.formContainer}>
-            {submitError && <p className={styles.submitError}>{submitError}</p>}
+            {submitError && 
+            <ErrorAlert
+                title="Unable to save application"
+                message={submitError}
+                onDismiss={() => setSubmitError('')} />}
             <form onSubmit={handleSubmit} noValidate className={styles.form}>
                 <h2>{title}</h2>
                 <div className={styles.formGrid}>

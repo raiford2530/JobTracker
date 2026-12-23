@@ -89,8 +89,9 @@ async function handleErrorResponse(response) {
 
     try {
         problemDetails = await response.json();
-    } catch {
-        throw new Error("Response is not in JSON format.");
+    } catch(error) {
+        console.log(error);
+        throw new Error('An unexpected error occured.');
     }
 
     if (response.status === 400 && problemDetails?.errors) {

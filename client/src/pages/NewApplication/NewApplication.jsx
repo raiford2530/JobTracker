@@ -24,5 +24,10 @@ export default function NewApplication() {
         notes: null
     }
 
-    return <ApplicationForm onSubmit={handleSubmit} prevLocation={previousPath} title='New Application' submitText="Add Application" application={newApplication} />
+    return <ApplicationForm 
+                onSubmit={handleSubmit} 
+                prevLocation={previousPath} 
+                title='New Application' 
+                submitText="Add Application" 
+                application={newApplication} />
 }
