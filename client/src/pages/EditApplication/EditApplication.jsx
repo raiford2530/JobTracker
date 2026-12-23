@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useOutletContext } from 'react-router'
+import { useNavigate, useParams, useOutletContext, useLocation } from 'react-router'
 import { useState, useEffect } from 'react';
 import { api } from '../../api/applicationsApi'
 import ApplicationForm from '../../components/ApplicationForm/ApplicationForm';
@@ -32,6 +32,9 @@ export default function EditApplication() {
         loadApplication();
     }, [applicationId])
 
+    const location = useLocation();
+    const previousPath = location.state?.from || '/';
+
     if (isLoading) {
         return <p>Application loading...</p>
     }
@@ -50,7 +53,7 @@ export default function EditApplication() {
     }
 
 
-    return <ApplicationForm onSubmit={handleSubmit} title={`Edit ${application.company}`} submitText='Save Application' application={application} />
+    return <ApplicationForm onSubmit={handleSubmit} prevLocation={previousPath} title={`Edit ${application.company}`} submitText='Save Application' application={application} />
 
 
 }

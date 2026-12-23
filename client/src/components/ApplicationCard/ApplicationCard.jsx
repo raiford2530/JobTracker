@@ -4,7 +4,7 @@ import Badge from '../Badge/Badge'
 import utils from '../../utils'
 import { Link } from 'react-router'
 
-export default function ApplicationCard({ application, onDelete }) {
+export default function ApplicationCard({ application, onDelete, currentLocation }) {
     const [deleteError, setDeleteError] = useState('');
 
     let appliedStatus = '';
@@ -51,7 +51,7 @@ export default function ApplicationCard({ application, onDelete }) {
                 <Link to={`${application.id}`} className={`btn secondary btn-link ${styles.actionButton}`}>
                     Details
                 </Link>
-                <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`}>
+                <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`} state={{from: currentLocation.pathname}}>
                     Edit
                 </Link>
                 <button type="button" className={`btn danger ${styles.actionButton}`} onClick={() => deleteApplication(application.id)}>
