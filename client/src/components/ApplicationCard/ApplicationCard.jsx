@@ -3,8 +3,11 @@ import styles from './ApplicationCard.module.css';
 import Badge from '../Badge/Badge'
 import utils from '../../utils'
 import { Link } from 'react-router'
+import ConfirmationModal from '../ConfirmationModal/ConfirmationModal'
 
 export default function ApplicationCard({ application, onDelete, currentLocation }) {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState('');
 
     let appliedStatus = '';
@@ -23,17 +26,20 @@ export default function ApplicationCard({ application, onDelete, currentLocation
         appliedStatus = 'Not Yet Applied';
     }
 
-    async function deleteApplication(id) {
-        var confirm = window.confirm("Are you sure you want to delete?");
+    async function handleConfirmDelete() {
+        setIsDeleting(true);
+        setDeleteError('');
 
-        if (confirm) {
-            try {
-                setDeleteError('');
-                await onDelete(id);
-            } catch (error) {
-                setDeleteError(error.message);
-            }
+        try {
+            await onDelete(application.id);
 
+            setIsModalOpen(false);
+        } catch (error) {
+            setDeleteError(
+                error.message || "Unable to delete application."
+            );
+        } finally {
+            setIsDeleting(false);
         }
     }
 
@@ -48,17 +54,25 @@ export default function ApplicationCard({ application, onDelete, currentLocation
                 <Badge status={application.status} className={styles.center} />
             </div>
             <div className={`flex ${styles.actionButtons}`}>
-                <Link to={`${application.id}`} className={`btn secondary btn-link ${styles.actionButton}`}>
-                    Details
-                </Link>
-                <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`} state={{from: currentLocation.pathname}}>
+                <Link className={`btn primary btn-link ${styles.actionButton}`} to={`${application.id}/edit`} state={{ from: currentLocation.pathname }}>
                     Edit
                 </Link>
-                <button type="button" className={`btn danger ${styles.actionButton}`} onClick={() => deleteApplication(application.id)}>
+                <button type="button" className={`btn danger ${styles.actionButton}`} onClick={() => setIsModalOpen(true)}>
                     Delete
                 </button>
             </div>
-            {deleteError && <p>{deleteError}</p>}
+            <ConfirmationModal
+                isOpen={isModalOpen}
+                title="Delete application?"
+                message={`Are you sure you want to delete your application for ${application.position} at ${application.company}? This action cannot be undone.`}
+                confirmText="Delete application"
+                isConfirming={isDeleting}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setIsModalOpen(false)}
+                errorTitle="Unable to delete application"
+                errorMessage={deleteError}
+                onDismissError={() => setDeleteError('')}
+            />
         </div>
     )
 }
